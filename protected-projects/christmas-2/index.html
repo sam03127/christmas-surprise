@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GREY FX — The 7 Doors of Christmas</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel, Cormorant Garamond, Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Three.js & GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    :root {
+      --gold: #e7c27d;
+      --gold-bright: #ffe8b3;
+      --crimson: #8b1e24;
+      --bg-void: #060913;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #f8f5ef;
+    }
+
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-cormorant { font-family: 'Cormorant Garamond', serif; }
+
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    /* Glassmorphism Utilities */
+    .glass-pill {
+      background: rgba(11, 16, 28, 0.64);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(231, 194, 125, 0.28);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.42);
+    }
+
+    .glass-card {
+      background: linear-gradient(155deg, rgba(16, 22, 38, 0.88), rgba(9, 13, 24, 0.94));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(231, 194, 125, 0.34);
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.78), 0 0 45px rgba(231, 194, 125, 0.12);
+    }
+
+    .parchment-card {
+      background: linear-gradient(160deg, #fcf7ed 0%, #f3e7cf 58%, #e8d5b3 100%);
+      color: #2b1d12;
+      border: 1px solid #cfa968;
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.82),
+        inset 0 0 48px rgba(176, 134, 70, 0.26);
+    }
+
+    .wax-seal {
+      background: radial-gradient(circle at 32% 30%, #d42c35, #7a1218 70%, #4b090d 100%);
+      box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.58),
+        inset 0 2px 4px rgba(255, 255, 255, 0.32),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.5);
+      border: 2px solid rgba(231, 194, 125, 0.55);
+    }
+
+    /* 3D Perspective Card Flip for Door 4 Polaroid */
+    .perspective-1000 { perspective: 1000px; }
+    .preserve-3d { transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+
+    /* Unfold Animation for Door 7 Grand Letter */
+    @keyframes letterUnfold {
+      0% { opacity: 0; transform: perspective(1000px) rotateX(-52deg) scale(0.86); }
+      100% { opacity: 1; transform: perspective(1000px) rotateX(0deg) scale(1); }
+    }
+    .animate-unfold {
+      animation: letterUnfold 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 18px rgba(231, 194, 125, 0.35); transform: scale(1); }
+      50% { box-shadow: 0 0 36px rgba(231, 194, 125, 0.82); transform: scale(1.03); }
+    }
+    .pulse-gold { animation: pulseGold 2.5s infinite ease-in-out; }
+
+    /* Progress Dots */
+    .door-step-dot {
+      transition: all 0.35s ease;
+    }
+    .door-step-dot.active {
+      background: #ffe8b3;
+      box-shadow: 0 0 12px #e7c27d;
+      transform: scale(1.28);
+    }
+    .door-step-dot.completed {
+      background: #cfa04c;
+    }
+
+    #ps-scratch-canvas {
+      touch-action: none;
+      cursor: grab;
+    }
+    #ps-scratch-canvas:active {
+      cursor: grabbing;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); }
+    ::-webkit-scrollbar-thumb { background: rgba(231, 194, 125, 0.35); border-radius: 99px; }
+  </style>
+</head>
+<body>
+
+  <!-- Three.js 3D Sanctuary Corridor Canvas -->
+  <div id="webgl-container"></div>
+
+  <!-- ========================================================= -->
+  <!-- TOP HUD BAR                                               -->
+  <!-- ========================================================= -->
+  <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 sm:px-7 py-3.5 pointer-events-none">
+    <!-- Brand Identity -->
+    <div class="pointer-events-auto flex items-center gap-2.5 glass-pill px-3.5 py-2 rounded-full">
+      <div class="w-2 h-2 rounded-full bg-[#e7c27d] shadow-[0_0_10px_#e7c27d]"></div>
+      <span class="font-cinzel text-xs sm:text-sm font-semibold tracking-[0.2em] text-[#f7e7c4]">GREY FX</span>
+      <span class="hidden md:inline text-[10px] tracking-widest text-amber-100/55 border-l border-amber-200/20 pl-2.5">
+        Film. Create. Grow.
+      </span>
+    </div>
+
+    <!-- 7-Step Progress Tracker -->
+    <div id="progress-tracker" class="pointer-events-auto hidden sm:flex items-center gap-2.5 glass-pill px-4 py-2 rounded-full">
+      <span id="hud-door-label" class="font-cinzel text-[10px] tracking-[0.2em] uppercase text-[#e7c27d] mr-1">
+        Sanctuary
+      </span>
+      <div class="flex items-center gap-2" id="step-dots-container">
+        <button data-jump="0" title="Door 1: A Memory" class="door-step-dot w-2.5 h-2.5 rounded-full bg-white/25 cursor-pointer"></button>
+        <button data-jump="1" title="Door 2: A Funny Moment" class="door-step-dot w-2.5 h-2.5 rounded-full bg-white/25 cursor-pointer"></button>
+        <button data-jump="2" title="Door 3: A Compliment" class="door-step-dot w-2.5 h-2.5 rounded-full bg-white/25 cursor-pointer"></button>
+        <button data-jump="3" title="Door 4: A Photo" class="door-step-dot w-2.5 h-2.5 rounded-full bg-white/25 cursor-pointer"></button>
+        <button data-jump="4" title="Door 5: Secret Voice Message" class="door-step-dot w-2.5 h-2.5 rounded-full bg-white/25 cursor-pointer"></button>
+        <button data-jump="5" title="Door 6: A Wish for Your Future" class="door-step-dot w-2.5 h-2.5 rounded-full bg-white/25 cursor-pointer"></button>
+        <button data-jump="6" title="Door 7: The Ultimate Surprise" class="door-step-dot w-2.5 h-2.5 rounded-full bg-white/25 cursor-pointer"></button>
+      </div>
+    </div>
+
+    <!-- Controls: Sound & Personalize -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="sound-toggle-btn" title="Toggle Festive Audio"
+        class="glass-pill p-2.5 rounded-full text-[#f5dfb3] hover:border-[#e7c27d]/60 transition cursor-pointer flex items-center justify-center">
+        <svg id="sound-icon-on" class="w-4 h-4 text-[#e7c27d] hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+        </svg>
+        <svg id="sound-icon-off" class="w-4 h-4 text-amber-100/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+        </svg>
+      </button>
+
+      <button id="open-studio-btn"
+        class="glass-pill px-4 py-2 rounded-full text-xs font-medium tracking-wide text-[#ffe8b6] hover:bg-[#e7c27d]/20 hover:border-[#e7c27d]/60 transition flex items-center gap-1.5 cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-[#e7c27d]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        </svg>
+        <span>Personalize</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- WELCOME INTRO OVERLAY                                     -->
+  <!-- ========================================================= -->
+  <section id="welcome-overlay" class="fixed inset-0 z-20 flex items-center justify-center p-5 bg-gradient-to-b from-[#060913]/55 via-[#060913]/40 to-[#060913]/80 backdrop-blur-[3px] transition-opacity duration-700">
+    <div class="glass-card relative w-full max-w-md rounded-3xl p-7 sm:p-9 text-center">
+      <div class="wax-seal w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center">
+        <span class="font-cinzel text-sm font-bold text-[#ffe6a8] tracking-wider">GFX</span>
+      </div>
+
+      <p class="font-cinzel text-[10px] tracking-[0.3em] uppercase text-[#e7c27d]/90 mb-2">
+        A Winter Sanctuary Experience
+      </p>
+
+      <h1 id="welcome-recipient" class="font-cormorant italic text-4xl sm:text-5xl font-semibold text-[#ffe9bd] drop-shadow mb-2">
+        For Someone Special
+      </h1>
+
+      <h2 class="font-cinzel text-sm sm:text-base tracking-[0.18em] uppercase text-white/90 mb-4">
+        The 7 Doors of Christmas
+      </h2>
+
+      <p class="text-xs sm:text-sm text-amber-100/75 leading-relaxed mb-7 font-light">
+        Seven lantern-lit doors await down a snowy winter path. Each threshold holds a memory, a laugh, a wish, and a final surprise crafted just for you.
+      </p>
+
+      <button id="begin-walk-btn"
+        class="pulse-gold w-full py-3.5 px-6 rounded-full font-cinzel text-xs sm:text-sm font-bold tracking-[0.2em] uppercase bg-gradient-to-r from-[#cfa04c] via-[#f0cf89] to-[#cfa04c] text-[#1a1106] shadow-xl hover:brightness-110 transition cursor-pointer">
+        Begin the Walk →
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- BOTTOM DOOR PROMPT BAR (Before Opening Current Door)      -->
+  <!-- ========================================================= -->
+  <div id="door-prompt-hud" class="fixed bottom-11 left-1/2 -translate-x-1/2 z-20 hidden w-[92%] max-w-md text-center transition-all duration-500">
+    <div class="glass-card rounded-2xl px-5 py-4">
+      <p id="prompt-door-num" class="font-cinzel text-[10px] tracking-[0.28em] uppercase text-[#e7c27d] mb-1">
+        Door I of VII
+      </p>
+      <h3 id="prompt-door-title" class="font-cormorant italic text-2xl sm:text-3xl font-semibold text-white mb-1">
+        A Memory
+      </h3>
+      <p id="prompt-door-hint" class="text-xs text-amber-100/70 mb-3.5">
+        Tap the door in 3D or press below to unlock its threshold
+      </p>
+
+      <!-- Standard Unlock Button (Doors 1–6) -->
+      <button id="unlock-door-btn"
+        class="w-full py-2.5 px-5 rounded-full font-cinzel text-xs font-semibold tracking-[0.18em] uppercase bg-gradient-to-r from-[#cfa04c] to-[#f2d28b] text-[#1b1106] shadow-lg hover:brightness-110 transition cursor-pointer">
+        Open Door
+      </button>
+
+      <!-- Dramatic Press-and-Hold Sanctuary Button (Door 7 Only) -->
+      <div id="door7-hold-wrapper" class="hidden flex-col items-center">
+        <div class="relative w-20 h-20 flex items-center justify-center">
+          <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="35" fill="none" stroke="rgba(231,194,125,0.22)" stroke-width="3.5" />
+            <circle id="door7-ring" cx="40" cy="40" r="35" fill="none" stroke="#ffe8b3" stroke-width="4"
+              stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220" />
+          </svg>
+          <button id="door7-hold-btn"
+            class="wax-seal pulse-gold w-16 h-16 rounded-full flex flex-col items-center justify-center cursor-pointer active:scale-95 transition-transform">
+            <span class="font-cinzel text-xs font-bold text-[#ffe8b3]">VII</span>
+            <span id="door7-hold-text" class="text-[8px] uppercase tracking-widest text-[#e7c27d]">Hold</span>
+          </button>
+        </div>
+        <p class="text-[11px] text-[#ffe6a8]/85 mt-1.5 font-cormorant italic text-base">
+          Press & hold to unseal the Grand Sanctuary
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- REVEAL OVERLAY CARDS FOR DOORS 1–6                        -->
+  <!-- ========================================================= -->
+  <div id="door-reveal-overlay" class="fixed inset-0 z-20 hidden items-center justify-center p-4 pointer-events-none">
+    <div id="reveal-card-shell" class="pointer-events-auto glass-card relative w-full max-w-md rounded-3xl p-6 sm:p-7 text-center transform transition-all duration-500">
+
+      <!-- Door Header Tag -->
+      <div class="flex items-center justify-center gap-2 mb-2">
+        <span id="reveal-badge" class="font-cinzel text-[10px] tracking-[0.28em] uppercase text-[#e7c27d]">
+          Door I • A Memory
+        </span>
+      </div>
+
+      <!-- DOOR 1, 2, 3, 6 STANDARD EDITORIAL CONTENT -->
+      <div id="reveal-text-block">
+        <h2 id="reveal-title" class="font-cormorant italic text-3xl sm:text-4xl font-semibold text-[#ffe9bd] mb-3">
+          Title Here
+        </h2>
+        <div class="w-12 h-[1px] bg-[#e7c27d]/45 mx-auto mb-4"></div>
+        <p id="reveal-body" class="font-cormorant text-xl sm:text-[22px] leading-relaxed text-amber-50/95 mb-5">
+          Body text here.
+        </p>
+      </div>
+
+      <!-- DOOR 4 INTERACTIVE FLIPPABLE POLAROID -->
+      <div id="reveal-polaroid-block" class="hidden mb-5">
+        <div class="perspective-1000 w-full max-w-[290px] mx-auto cursor-pointer" id="polaroid-flip-container" title="Tap Polaroid to flip">
+          <div id="polaroid-inner" class="preserve-3d relative w-full aspect-[4/4.6]">
+            <!-- Front of Polaroid -->
+            <div class="backface-hidden absolute inset-0 bg-[#fbf5e9] p-3 pb-5 rounded-2xl shadow-2xl flex flex-col">
+              <div class="w-full flex-1 rounded-xl overflow-hidden bg-[#151b2b]">
+                <img id="door4-photo-img" src="" alt="Holiday Memory" class="w-full h-full object-cover" />
+              </div>
+              <p id="door4-photo-caption" class="font-cormorant italic text-xl font-semibold text-[#2a1c11] mt-2.5 px-1">
+                Captured in winter light
+              </p>
+              <span class="text-[9px] font-cinzel uppercase tracking-widest text-[#8c6838] mt-0.5">
+                ↻ Tap to read back note
+              </span>
+            </div>
+            <!-- Back of Polaroid -->
+            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-[#f4e7ce] border-2 border-[#cfa968] p-5 rounded-2xl shadow-2xl flex flex-col items-center justify-center text-[#2c1d11]">
+              <p class="font-cinzel text-[9px] tracking-[0.25em] uppercase text-[#8a6232] mb-2">Handwritten Note</p>
+              <div class="w-10 h-[1px] bg-[#b88b4a]/50 mb-3"></div>
+              <p id="door4-back-note" class="font-cormorant italic text-2xl leading-relaxed">
+                Every frame with you becomes my favorite story.
+              </p>
+              <span class="text-[9px] font-cinzel uppercase tracking-widest text-[#8c6838] mt-4">
+                ↻ Tap to flip back
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOOR 5 SECRET VOICE MESSAGE VISUALIZER -->
+      <div id="reveal-voice-block" class="hidden mb-5">
+        <h2 class="font-cormorant italic text-3xl font-semibold text-[#ffe9bd] mb-1">
+          A Secret Voice Note
+        </h2>
+        <p id="voice-status-text" class="text-xs text-amber-100/70 mb-4">
+          Listen closely to the message left inside this portal...
+        </p>
+
+        <!-- Live Waveform Ring Canvas -->
+        <div class="relative w-36 h-36 mx-auto mb-4 flex items-center justify-center">
+          <canvas id="voice-wave-canvas" width="288" height="288" class="w-full h-full"></canvas>
+          <button id="play-voice-btn"
+            class="absolute wax-seal w-14 h-14 rounded-full flex items-center justify-center text-[#ffe8b3] hover:scale-105 transition cursor-pointer">
+            <svg id="voice-play-icon" class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <svg id="voice-pause-icon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+            </svg>
+          </button>
+        </div>
+        <audio id="door5-audio-el" class="hidden"></audio>
+      </div>
+
+      <!-- DOOR 6 SKY LANTERN RELEASE ACTION -->
+      <div id="reveal-lantern-block" class="hidden mb-4">
+        <button id="release-lantern-btn"
+          class="px-5 py-2 rounded-full text-xs font-cinzel tracking-wider bg-emerald-400/20 border border-emerald-300/45 text-emerald-200 hover:bg-emerald-400/30 transition cursor-pointer">
+          🏮 Release Wish Lantern into Aurora
+        </button>
+      </div>
+
+      <!-- Walk Through Threshold Button -->
+      <button id="walk-through-btn"
+        class="w-full py-3 px-6 rounded-full font-cinzel text-xs font-bold tracking-[0.18em] uppercase bg-gradient-to-r from-[#cfa04c] to-[#f3d490] text-[#1a1106] shadow-lg hover:brightness-110 transition cursor-pointer">
+        Walk Through Threshold →
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- DOOR 7 GRAND FINALE PARCHMENT LETTER MODAL                -->
+  <!-- ========================================================= -->
+  <div id="finale-modal" class="fixed inset-0 z-30 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]">
+    <div class="parchment-card animate-unfold relative w-full max-w-lg max-h-[86vh] overflow-y-auto rounded-3xl p-6 sm:p-9 text-center">
+      <button id="minimize-finale-btn" title="Watch Fireworks & Sleigh"
+        class="absolute top-4 right-4 px-3 py-1 rounded-full bg-black/10 hover:bg-black/20 text-[11px] font-cinzel text-[#3c2817] cursor-pointer">
+        View Sky ✦
+      </button>
+
+      <div class="wax-seal w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center">
+        <span class="font-cinzel text-xs font-bold text-[#ffe6a8]">VII</span>
+      </div>
+
+      <p class="font-cinzel text-[10px] tracking-[0.3em] uppercase text-[#8a6232] mb-1">
+        The Ultimate Surprise
+      </p>
+      <h2 id="finale-heading" class="font-cormorant italic text-3xl sm:text-4xl font-bold text-[#2b1a0e] mb-4">
+        Dearest Friend,
+      </h2>
+
+      <div class="w-16 h-[1px] bg-[#b88b4a]/50 mx-auto mb-4"></div>
+
+      <p id="finale-letter-body" class="font-cormorant text-xl sm:text-[22px] leading-relaxed text-[#362214] whitespace-pre-line text-left sm:text-center px-1">
+        You walked through every door of our story. May this Christmas wrap you in wonder, warmth, and endless magic, and may the year ahead bring every dream you quietly wish for.
+      </p>
+
+      <div class="w-16 h-[1px] bg-[#b88b4a]/50 mx-auto my-5"></div>
+
+      <p class="font-cormorant italic text-lg text-[#6e4b23]">Forever in your corner,</p>
+      <p id="finale-sender" class="font-cinzel text-base font-bold tracking-wider text-[#2b1a0e] mt-0.5 mb-5">
+        GREY FX
+      </p>
+
+      <!-- Interactive Golden Foil Scratch-Off Postscript -->
+      <div class="relative mx-auto max-w-sm rounded-2xl border border-[#cfa968] bg-[#f4e5c3] p-3.5 shadow-inner overflow-hidden mb-6">
+        <p class="font-cinzel text-[9px] tracking-[0.25em] uppercase text-[#8a6232] mb-1">
+          Secret Postscript
+        </p>
+        <p id="finale-postscript" class="font-cormorant italic text-lg font-semibold text-[#5e1419] min-h-[28px] flex items-center justify-center">
+          P.S. Look up at the fireworks — tonight belongs to you!
+        </p>
+        <canvas id="ps-scratch-canvas" class="absolute inset-0 w-full h-full rounded-2xl"></canvas>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button id="finale-fireworks-btn" class="px-4 py-2.5 rounded-full text-xs font-cinzel tracking-wider bg-[#7d181e] text-[#ffe8b8] shadow-md hover:brightness-110 transition cursor-pointer">
+          🎆 Launch Fireworks
+        </button>
+        <button id="replay-walk-btn" class="px-4 py-2.5 rounded-full text-xs font-cinzel tracking-wider border border-[#8a6232]/45 text-[#3e2814] hover:bg-black/5 transition cursor-pointer">
+          ↻ Replay Walk
+        </button>
+        <button id="finale-create-btn" class="px-4 py-2.5 rounded-full text-xs font-cinzel font-semibold tracking-wider bg-[#cfa04c] text-[#1c1206] hover:brightness-110 transition cursor-pointer">
+          ✦ Create Your Own
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Pill when Finale Letter is minimized to view Sky -->
+  <button id="reopen-finale-btn"
+    class="fixed bottom-11 left-1/2 -translate-x-1/2 z-20 hidden px-5 py-2.5 rounded-full font-cinzel text-xs font-semibold tracking-wider bg-gradient-to-r from-[#cfa04c] to-[#f3d490] text-[#1c1206] shadow-xl cursor-pointer">
+    📜 Reopen Grand Letter
+  </button>
+
+  <!-- Watermark Footer -->
+  <footer class="fixed bottom-2.5 left-0 right-0 z-20 text-center pointer-events-none">
+    <p class="font-cinzel text-[9px] tracking-[0.3em] uppercase text-amber-100/35">
+      GREY FX • Film. Create. Grow.
+    </p>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- GREY FX CREATOR STUDIO SLIDE-OVER DRAWER                  -->
+  <!-- ========================================================= -->
+  <aside id="creator-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md glass-card transform translate-x-full transition-transform duration-500 ease-out flex flex-col">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-amber-200/15">
+      <div>
+        <span class="font-cinzel text-[10px] tracking-[0.26em] uppercase text-[#e7c27d]">GREY FX Studio</span>
+        <h2 class="font-cormorant text-2xl font-semibold text-white">Customize the 7 Doors</h2>
+      </div>
+      <button id="close-studio-btn" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-amber-100 cursor-pointer">
+        ✕
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-6 py-5 space-y-5 text-sm">
+      <!-- Names & Theme -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-amber-100/75 mb-1">Recipient Name</label>
+          <input id="in-recipient" type="text" maxlength="32"
+            class="w-full rounded-xl bg-white/5 border border-amber-200/20 px-3 py-2 text-white focus:outline-none focus:border-[#e7c27d]" />
+        </div>
+        <div>
+          <label class="block text-xs text-amber-100/75 mb-1">Sender Name</label>
+          <input id="in-sender" type="text" maxlength="32"
+            class="w-full rounded-xl bg-white/5 border border-amber-200/20 px-3 py-2 text-white focus:outline-none focus:border-[#e7c27d]" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs text-amber-100/75 mb-1">Sanctuary Sky & Atmosphere</label>
+        <select id="in-theme"
+          class="w-full rounded-xl bg-[#111726] border border-amber-200/20 px-3 py-2 text-white focus:outline-none focus:border-[#e7c27d]">
+          <option value="starlight">Midnight Starlight & Gold</option>
+          <option value="aurora">Northern Aurora Emerald</option>
+          <option value="crimson">Royal Hearth Crimson</option>
+        </select>
+      </div>
+
+      <!-- Door 1: A Memory -->
+      <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+        <span class="font-cinzel text-[11px] tracking-wider uppercase text-[#e7c27d]">Door 1 — A Memory</span>
+        <input id="in-d1-title" type="text" maxlength="48" placeholder="Memory Headline"
+          class="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#e7c27d]" />
+        <textarea id="in-d1-body" rows="2" maxlength="240" placeholder="Share a cherished memory..."
+          class="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#e7c27d]"></textarea>
+      </div>
+
+      <!-- Door 2: A Funny Moment -->
+      <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+        <span class="font-cinzel text-[11px] tracking-wider uppercase text-[#ff9ea3]">Door 2 — A Funny Moment</span>
+        <input id="in-d2-title" type="text" maxlength="48" placeholder="Funny Moment Headline"
+          class="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#e7c27d]" />
+        <textarea id="in-d2-body" rows="2" maxlength="240" placeholder="An inside joke or hilarious moment..."
+          class="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#e7c27d]"></textarea>
+      </div>
+
+      <!-- Door 3: A Compliment -->
+      <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+        <span class="font-cinzel text-[11px] tracking-wider uppercase text-[#f6d38b]">Door 3 — A Compliment</span>
+        <textarea id="in-d3-body" rows="2" maxlength="240" placeholder="What you admire most about them..."
+          class="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#e7c27d]"></textarea>
+      </div>
+
+      <!-- Door 4: A Photo -->
+      <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-cinzel text-[11px] tracking-wider uppercase text-[#9ec5ff]">Door 4 — A Photo</span>
+          <label class="text-[11px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer text-amber-100">
+            Upload Photo
+            <input id="in-d4-photo" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+        <input id="in-d4-caption" type="text" maxlength="60" placeholder="Front Polaroid Caption"
+          class="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#e7c27d]" />
+        <input id="in-d4-back" type="text" maxlength="120" placeholder="Back-of-Polaroid Handwritten Note"
+          class="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#e7c27d]" />
+      </div>
+
+      <!-- Door 5: Secret Voice Message Recorder -->
+      <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-cinzel text-[11px] tracking-wider uppercase text-[#c7a6ff]">Door 5 — Secret Voice Note</span>
+          <span id="rec-status-badge" class="text-[10px] text-amber-200/70">Music-Box Default</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="rec-start-btn" type="button"
+            class="px-3 py-1.5 rounded-full text-xs bg-rose-600/80 hover:bg-rose-600 text-white font-medium cursor-pointer">
+            ● Record Voice (Max 8s)
+          </button>
+          <button id="rec-stop-btn" type="button" disabled
+            class="px-3 py-1.5 rounded-full text-xs bg-white/10 text-white/50 disabled:opacity-40 cursor-pointer">
+            ■ Stop
+          </button>
+          <button id="rec-clear-btn" type="button"
+            class="px-2.5 py-1.5 rounded-full text-[11px] bg-white/5 hover:bg-white/15 text-amber-100/75 cursor-pointer">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Door 6: Wish for Future -->
+      <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+        <span class="font-cinzel text-[11px] tracking-wider uppercase text-[#7ef0c1]">Door 6 — Wish for Their Future</span>
+        <textarea id="in-d6-body" rows="2" maxlength="240" placeholder="A wish for their coming year..."
+          class="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#e7c27d]"></textarea>
+      </div>
+
+      <!-- Door 7: The Ultimate Surprise Letter -->
+      <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+        <span class="font-cinzel text-[11px] tracking-wider uppercase text-[#ffe6a8]">Door 7 — The Ultimate Surprise</span>
+        <textarea id="in-d7-letter" rows="4" maxlength="700" placeholder="Grand finale Christmas letter..."
+          class="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#e7c27d]"></textarea>
+        <input id="in-d7-ps" type="text" maxlength="100" placeholder="Secret Scratch-Off Postscript (P.S.)"
+          class="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#e7c27d]" />
+      </div>
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="p-5 border-t border-amber-200/15 space-y-2 bg-black/35">
+      <button id="apply-studio-btn"
+        class="w-full py-2.5 rounded-xl text-xs font-cinzel font-semibold tracking-wider bg-white/10 hover:bg-white/15 text-[#ffe8b6] border border-[#e7c27d]/30 transition cursor-pointer">
+        Apply & Preview Live
+      </button>
+      <button id="share-studio-btn"
+        class="w-full py-3 rounded-xl text-xs font-cinzel font-bold tracking-wider bg-gradient-to-r from-[#cfa04c] to-[#f4d48e] text-[#1c1206] shadow-lg hover:brightness-110 transition cursor-pointer">
+        Generate & Copy Shareable Link
+      </button>
+      <p id="studio-toast" class="text-center text-[11px] text-emerald-300 h-4 opacity-0 transition-opacity">
+        ✓ Link copied! Ready to send.
+      </p>
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * GREY FX — Film. Create. Grow.
+     * THE 7 DOORS OF CHRISTMAS
+     * Self-Contained Three.js + GSAP + Web Audio API Interactive Sanctuary
+     */
+
+    // =========================================================================
+    // 1. DEFAULT PAYLOAD & URL HASH ENCODING (#doors=...)
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      recipient: "Someone Special",
+      sender: "GREY FX",
+      theme: "starlight",
+      door1: {
+        title: "The Night Everything Clicked",
+        body: "Out of all the days this year, my favorite moments are the quiet, unscripted ones where time seemed to slow down and we laughed until midnight."
+      },
+      door2: {
+        title: "Official North Pole Incident #402",
+        body: "Even Santa's elves couldn't keep a straight face watching us try to act serious when everything went gloriously off-script. Still undefeated."
+      },
+      door3: {
+        body: "You have a rare, effortless way of making every room warmer and every person around you feel genuinely valued. Never underestimate the light you bring."
+      },
+      door4: {
+        image: null,
+        caption: "Frozen in winter starlight",
+        backNote: "Some snapshots don't just capture a face — they capture a feeling I never want to forget."
+      },
+      door5: {
+        voiceBase64: null
+      },
+      door6: {
+        body: "May the coming year open doors you haven't even dared to knock on yet — bringing bold adventures, deep peace, and dreams that outgrow your expectations."
+      },
+      door7: {
+        letter: "You walked through every door of this winter sanctuary because you deserve to be celebrated in full.\n\nThank you for your kindness, your humor, and every memory we've built. May this Christmas fill your heart with magic and your new year with unstoppable light.",
+        postscript: "P.S. Look up at the sky — tonight's fireworks are for you!"
+      }
+    };
+
+    let config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+
+    function generateDefaultPolaroidArt() {
+      const c = document.createElement("canvas");
+      c.width = 600;
+      c.height = 600;
+      const ctx = c.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 600, 600);
+      grad.addColorStop(0, "#101c3d");
+      grad.addColorStop(0.55, "#23396e");
+      grad.addColorStop(1, "#4e2638");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 600, 600);
+
+      // Golden bokeh circles
+      for (let i = 0; i < 34; i++) {
+        ctx.beginPath();
+        ctx.arc(
+          (Math.sin(i * 17.1) * 0.5 + 0.5) * 600,
+          (Math.cos(i * 23.7) * 0.5 + 0.5) * 600,
+          8 + (i % 20),
+          0,
+          Math.PI * 2
+        );
+        ctx.fillStyle = `rgba(255, 230, 168, ${0.06 + (i % 5) * 0.03})`;
+        ctx.fill();
+      }
+
+      // Emblem star
+      ctx.save();
+      ctx.translate(300, 270);
+      ctx.strokeStyle = "#e7c27d";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 82, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffe8b3";
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? 58 : 16;
+        const a = (i * Math.PI) / 4;
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "#fff5dc";
+      ctx.font = "600 28px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Winter Keepsake", 300, 415);
+
+      ctx.fillStyle = "rgba(231, 194, 125, 0.8)";
+      ctx.font = "14px sans-serif";
+      ctx.fillText("GREY FX • DOOR IV ARCHIVE", 300, 448);
+
+      return c.toDataURL("image/jpeg", 0.86);
+    }
+
+    function encodeHash(obj) {
+      try {
+        const json = JSON.stringify(obj);
+        return "#doors=" + btoa(unescape(encodeURIComponent(json)));
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function decodeHash() {
+      try {
+        const h = window.location.hash;
+        if (h && h.startsWith("#doors=")) {
+          const json = decodeURIComponent(escape(atob(h.slice("#doors=".length))));
+          const parsed = JSON.parse(json);
+          if (parsed && typeof parsed === "object") {
+            config = {
+              recipient: parsed.recipient || DEFAULT_CONFIG.recipient,
+              sender: parsed.sender || DEFAULT_CONFIG.sender,
+              theme: parsed.theme || "starlight",
+              door1: { ...DEFAULT_CONFIG.door1, ...(parsed.door1 || {}) },
+              door2: { ...DEFAULT_CONFIG.door2, ...(parsed.door2 || {}) },
+              door3: { ...DEFAULT_CONFIG.door3, ...(parsed.door3 || {}) },
+              door4: { ...DEFAULT_CONFIG.door4, ...(parsed.door4 || {}) },
+              door5: { ...DEFAULT_CONFIG.door5, ...(parsed.door5 || {}) },
+              door6: { ...DEFAULT_CONFIG.door6, ...(parsed.door6 || {}) },
+              door7: { ...DEFAULT_CONFIG.door7, ...(parsed.door7 || {}) }
+            };
+          }
+        }
+      } catch (e) {
+        console.warn("Using default 7 Doors configuration.", e);
+      }
+    }
+
+    decodeHash();
+
+    // =========================================================================
+    // 2. PROCEDURAL WEB AUDIO ENGINE (BESPOKE SOUND PER DOOR)
+    // =========================================================================
+    class SevenDoorsAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = false;
+        this.ambientGain = null;
+        this.voiceDemoTimer = null;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+      }
+
+      unlockAndEnable() {
+        this.init();
+        if (this.ctx.state === "suspended") this.ctx.resume();
+        if (!this.enabled) {
+          this.enabled = true;
+          this.startWinterWindPad();
+          updateSoundIcons(true);
+        }
+      }
+
+      toggle() {
+        this.init();
+        if (this.ctx.state === "suspended") this.ctx.resume();
+        this.enabled = !this.enabled;
+        if (this.enabled) {
+          this.startWinterWindPad();
+        } else {
+          this.stopAllAmbience();
+        }
+        updateSoundIcons(this.enabled);
+        return this.enabled;
+      }
+
+      ready() {
+        if (!this.enabled) return false;
+        if (!this.ctx) this.init();
+        if (this.ctx.state === "suspended") this.ctx.resume();
+        return true;
+      }
+
+      startWinterWindPad() {
+        if (!this.ctx || this.ambientGain) return;
+        const bufferSize = this.ctx.sampleRate * 2;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.08;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 340;
+        filter.Q.value = 2.5;
+
+        this.ambientGain = this.ctx.createGain();
+        this.ambientGain.gain.value = 0.09;
+
+        noise.connect(filter).connect(this.ambientGain).connect(this.ctx.destination);
+        noise.start();
+        this.ambientSource = noise;
+      }
+
+      stopAllAmbience() {
+        if (this.ambientSource) {
+          try { this.ambientSource.stop(); } catch (e) {}
+          this.ambientSource = null;
+          this.ambientGain = null;
+        }
+        this.stopVoiceMelody();
+      }
+
+      playWalkWhoosh() {
+        if (!this.ready()) return;
+        const now = this.ctx.currentTime;
+        [329.63, 440, 587.33].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + i * 0.09);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.18, now + i * 0.09 + 0.65);
+          g.gain.setValueAtTime(0.001, now + i * 0.09);
+          g.gain.linearRampToValueAtTime(0.04, now + i * 0.09 + 0.12);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 0.75);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.8);
+        });
+      }
+
+      // Door 1: Wooden latch + warm music-box chord
+      playDoor1Memory() {
+        if (!this.ready()) return;
+        const now = this.ctx.currentTime;
+        // Low wooden thud
+        const thud = this.ctx.createOscillator();
+        const tg = this.ctx.createGain();
+        thud.type = "triangle";
+        thud.frequency.setValueAtTime(125, now);
+        thud.frequency.exponentialRampToValueAtTime(52, now + 0.25);
+        tg.gain.setValueAtTime(0.14, now);
+        tg.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+        thud.connect(tg).connect(this.ctx.destination);
+        thud.start(now);
+        thud.stop(now + 0.3);
+
+        // Warm music-box arpeggio
+        [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + 0.12 + i * 0.09);
+          g.gain.setValueAtTime(0.06, now + 0.12 + i * 0.09);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12 + i * 0.09 + 0.9);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now + 0.12 + i * 0.09);
+          osc.stop(now + 0.12 + i * 0.09 + 0.95);
+        });
+      }
+
+      // Door 2: Cheeky pizzicato bounce + sleigh bells
+      playDoor2Funny() {
+        if (!this.ready()) return;
+        const now = this.ctx.currentTime;
+        const notes = [392, 493.88, 587.33, 783.99, 659.25, 880];
+        notes.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + i * 0.075);
+          g.gain.setValueAtTime(0.09, now + i * 0.075);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.075 + 0.18);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now + i * 0.075);
+          osc.stop(now + i * 0.075 + 0.2);
+        });
+        // Sleigh bell shimmer
+        [2793, 3322, 3951].forEach((f) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + 0.35);
+          g.gain.setValueAtTime(0.025, now + 0.35);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now + 0.35);
+          osc.stop(now + 0.72);
+        });
+      }
+
+      // Door 3: Harp glissando + crystalline bell
+      playDoor3Compliment() {
+        if (!this.ready()) return;
+        const now = this.ctx.currentTime;
+        const harp = [261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5, 1318.5];
+        harp.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + i * 0.055);
+          g.gain.setValueAtTime(0.055, now + i * 0.055);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 1.1);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 1.15);
+        });
+      }
+
+      // Door 4: Mechanical camera shutter + warm vinyl chord
+      playDoor4Photo() {
+        if (!this.ready()) return;
+        const now = this.ctx.currentTime;
+        // Double shutter click
+        [0, 0.07].forEach((offset) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(950, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(140, now + offset + 0.045);
+          g.gain.setValueAtTime(0.08, now + offset);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.05);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.055);
+        });
+        // Warm nostalgic chord
+        [349.23, 440, 523.25, 659.25].forEach((f) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + 0.16);
+          g.gain.setValueAtTime(0.04, now + 0.16);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now + 0.16);
+          osc.stop(now + 1.45);
+        });
+      }
+
+      // Door 5: Tape spin-up + procedural dedication melody (when no mic recording exists)
+      playDoor5SpinUp() {
+        if (!this.ready()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.45);
+        g.gain.setValueAtTime(0.05, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.52);
+      }
+
+      startVoiceMelody(onComplete) {
+        if (!this.ready()) return;
+        this.stopVoiceMelody();
+        // Gentle "Silent Night" inspired music-box dedication
+        const melody = [
+          [392.0, 0.45], [440.0, 0.2], [392.0, 0.45], [329.63, 0.7],
+          [392.0, 0.45], [440.0, 0.2], [392.0, 0.45], [329.63, 0.7],
+          [587.33, 0.55], [587.33, 0.3], [493.88, 0.75],
+          [523.25, 0.55], [523.25, 0.3], [392.0, 0.85]
+        ];
+        let idx = 0;
+        const playNext = () => {
+          if (!this.enabled || idx >= melody.length) {
+            this.voiceDemoTimer = null;
+            if (onComplete) onComplete();
+            return;
+          }
+          const [freq, dur] = melody[idx++];
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.065, now + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.35);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.4);
+          this.voiceDemoTimer = setTimeout(playNext, dur * 1000);
+        };
+        playNext();
+      }
+
+      stopVoiceMelody() {
+        if (this.voiceDemoTimer) {
+          clearTimeout(this.voiceDemoTimer);
+          this.voiceDemoTimer = null;
+        }
+      }
+
+      // Door 6: Ethereal Aurora Pad + Wind Chime Shimmer
+      playDoor6Aurora() {
+        if (!this.ready()) return;
+        const now = this.ctx.currentTime;
+        [220, 277.18, 329.63, 415.3, 659.25].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = i < 3 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.04, now + 0.4);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 2.3);
+        });
+      }
+
+      playHoldPulse(p01) {
+        if (!this.ready()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(196 + p01 * 420, now);
+        g.gain.setValueAtTime(0.04, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+
+      // Door 7: Grand Sanctuary Bell Toll + Fanfare + Fireworks
+      playDoor7Finale() {
+        if (!this.ready()) return;
+        const now = this.ctx.currentTime;
+        // Deep Cathedral Bell Toll
+        [130.81, 261.63, 392.0, 523.25].forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = idx === 0 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.11 / (idx + 1), now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 2.7);
+        });
+
+        // Joyful Christmas Brass/Chime Fanfare
+        const fanfare = [
+          [523.25, 0.35], [659.25, 0.55], [783.99, 0.75], [1046.5, 1.0],
+          [880.0, 1.35], [1046.5, 1.65]
+        ];
+        fanfare.forEach(([f, delay]) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + delay);
+          g.gain.setValueAtTime(0.075, now + delay);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.9);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + 0.95);
+        });
+      }
+
+      playFireworkPop() {
+        if (!this.ready()) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.45;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.1));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 950;
+
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+        noise.connect(filter).connect(g).connect(this.ctx.destination);
+        noise.start(now);
+      }
+    }
+
+    const audio = new SevenDoorsAudio();
+
+    // =========================================================================
+    // 3. THREE.JS 3D WINTER SANCTUARY CORRIDOR & 7 DOORS SCENE
+    // =========================================================================
+    const container = document.getElementById("webgl-container");
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x070c1a, 0.028);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 240);
+    camera.position.set(0, 2.2, 11.5);
+    camera.lookAt(0, 2.0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0x8ab4f8, 0x1a2238, 0.65);
+    scene.add(hemiLight);
+
+    const moonLight = new THREE.DirectionalLight(0xcfe2ff, 0.85);
+    moonLight.position.set(14, 24, 18);
+    moonLight.castShadow = true;
+    scene.add(moonLight);
+
+    // Dynamic Lantern Light that travels with the camera
+    const travelerLight = new THREE.PointLight(0xffb85c, 1.8, 22);
+    travelerLight.position.set(0, 3.2, 8);
+    scene.add(travelerLight);
+
+    // Shared Materials
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xe7c27d,
+      metalness: 0.82,
+      roughness: 0.24
+    });
+
+    const snowMat = new THREE.MeshStandardMaterial({
+      color: 0xeef5ff,
+      roughness: 0.88,
+      metalness: 0.04
+    });
+
+    // Snowy Ground & Cobblestone Pathway
+    const groundGeo = new THREE.PlaneGeometry(90, 220);
+    const ground = new THREE.Mesh(groundGeo, snowMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.set(0, 0, -65);
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Cobblestone Center Path
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x262e42, roughness: 0.85 });
+    for (let z = 12; z > -115; z -= 1.35) {
+      for (let col = -1; col <= 1; col++) {
+        const stone = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 1.05), stoneMat);
+        stone.position.set(col * 1.28 + (Math.random() - 0.5) * 0.15, 0.03, z);
+        stone.receiveShadow = true;
+        scene.add(stone);
+      }
+    }
+
+    // Snow-Dusted Pine Trees Lining Both Sides of the Sanctuary
+    function createPineTree(scale = 1) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18 * scale, 0.28 * scale, 1.2 * scale, 8),
+        new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.9 })
+      );
+      trunk.position.y = 0.6 * scale;
+      tree.add(trunk);
+
+      const needleMat = new THREE.MeshStandardMaterial({ color: 0x0f2e24, roughness: 0.85 });
+      for (let tier = 0; tier < 3; tier++) {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry((1.45 - tier * 0.32) * scale, 2.0 * scale, 9),
+          needleMat
+        );
+        cone.position.y = (1.7 + tier * 1.15) * scale;
+        cone.castShadow = true;
+        tree.add(cone);
+
+        // Snow cap on each tier
+        const snowCap = new THREE.Mesh(
+          new THREE.ConeGeometry((1.15 - tier * 0.25) * scale, 0.65 * scale, 9),
+          snowMat
+        );
+        snowCap.position.y = (2.35 + tier * 1.15) * scale;
+        tree.add(snowCap);
+      }
+      return tree;
+    }
+
+    for (let z = 8; z > -115; z -= 6.5) {
+      [-1, 1].forEach((side) => {
+        const tree = createPineTree(0.9 + Math.random() * 0.55);
+        tree.position.set(side * (5.2 + Math.random() * 4.5), 0, z + (Math.random() - 0.5) * 2);
+        scene.add(tree);
+      });
+    }
+
+    // =========================================================================
+    // 4. CONSTRUCTING THE 7 DISTINCT ARCHITECTURAL DOORS
+    // =========================================================================
+    const DOOR_Z_POSITIONS = [0, -14, -28, -42, -56, -70, -84];
+    const DOOR_METADATA = [
+      { roman: "I", name: "A Memory", fogColor: 0x090f1f, accentHex: 0xffb347, frameColor: 0x2b1810, leafColor: 0x3d2216 },
+      { roman: "II", name: "A Funny Moment", fogColor: 0x140b1c, accentHex: 0xff5e7e, frameColor: 0xb81d24, leafColor: 0xffffff },
+      { roman: "III", name: "A Compliment", fogColor: 0x170811, accentHex: 0xffd166, frameColor: 0x5c0f18, leafColor: 0x7d1420 },
+      { roman: "IV", name: "A Photo", fogColor: 0x0b1224, accentHex: 0x7cc6fe, frameColor: 0x1f293d, leafColor: 0x2b3954 },
+      { roman: "V", name: "Secret Voice Message", fogColor: 0x0c0a24, accentHex: 0xb388ff, frameColor: 0x1d1642, leafColor: 0x281e59 },
+      { roman: "VI", name: "A Wish for Your Future", fogColor: 0x061b1c, accentHex: 0x4ee8b5, frameColor: 0x103b38, leafColor: 0x164f4b },
+      { roman: "VII", name: "The Ultimate Surprise", fogColor: 0x090d1f, accentHex: 0xffe6a3, frameColor: 0xd4a44c, leafColor: 0x4a0e17 }
+    ];
+
+    function makeDoorPlaqueTexture(roman, title, accentCss = "#ffe6a8") {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 160;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = "#121726";
+      ctx.fillRect(0, 0, 512, 160);
+      ctx.strokeStyle = accentCss;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(10, 10, 492, 140);
+
+      ctx.fillStyle = accentCss;
+      ctx.font = "bold 26px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`DOOR ${roman}`, 256, 58);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "italic 34px Georgia, serif";
+      ctx.fillText(title, 256, 114);
+
+      const tex = new THREE.CanvasTexture(c);
+      return tex;
+    }
+
+    const doorObjects = []; // Stores { group, hingeLeft, hingeRight, light, glowPortal, isOpen, extras }
+
+    DOOR_METADATA.forEach((meta, idx) => {
+      const zPos = DOOR_Z_POSITIONS[idx];
+      const doorGroup = new THREE.Group();
+      doorGroup.position.set(0, 0, zPos);
+
+      const isDouble = idx === 6; // Door 7 is a towering double sanctuary gate
+      const doorW = isDouble ? 3.2 : 2.2;
+      const doorH = isDouble ? 4.4 : 3.6;
+
+      // Stone Threshold Step
+      const step = new THREE.Mesh(
+        new THREE.BoxGeometry(doorW + 1.4, 0.22, 1.3),
+        new THREE.MeshStandardMaterial({ color: 0x323b52, roughness: 0.7 })
+      );
+      step.position.y = 0.11;
+      doorGroup.add(step);
+
+      // Left & Right Architectural Pillars
+      const frameMat = new THREE.MeshStandardMaterial({
+        color: meta.frameColor,
+        roughness: idx === 6 ? 0.3 : 0.65,
+        metalness: idx === 6 ? 0.75 : 0.15
+      });
+
+      [-1, 1].forEach((side) => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.38, doorH + 0.3, 0.45), frameMat);
+        pillar.position.set(side * (doorW / 2 + 0.19), (doorH + 0.3) / 2, 0);
+        pillar.castShadow = true;
+        doorGroup.add(pillar);
+
+        // Glowing Lantern Post beside each door
+        const lanternOrb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.16, 12, 12),
+          new THREE.MeshBasicMaterial({ color: meta.accentHex })
+        );
+        lanternOrb.position.set(side * (doorW / 2 + 0.65), 2.3, 0.35);
+        doorGroup.add(lanternOrb);
+
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 2.3, 8), goldMat);
+        post.position.set(side * (doorW / 2 + 0.65), 1.15, 0.35);
+        doorGroup.add(post);
+      });
+
+      // Top Arch / Lintel + Engraved Plaque
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.9, 0.42, 0.52), frameMat);
+      lintel.position.set(0, doorH + 0.35, 0);
+      doorGroup.add(lintel);
+
+      const plaqueTex = makeDoorPlaqueTexture(meta.roman, meta.name);
+      const plaque = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.9, 0.6),
+        new THREE.MeshBasicMaterial({ map: plaqueTex })
+      );
+      plaque.position.set(0, doorH + 0.36, 0.28);
+      doorGroup.add(plaque);
+
+      // Radiant Light Plane Inside Threshold (Visible when door opens)
+      const portalGlow = new THREE.Mesh(
+        new THREE.PlaneGeometry(doorW, doorH),
+        new THREE.MeshBasicMaterial({
+          color: meta.accentHex,
+          transparent: true,
+          opacity: 0.14,
+          side: THREE.DoubleSide
+        })
+      );
+      portalGlow.position.set(0, doorH / 2 + 0.15, -0.18);
+      doorGroup.add(portalGlow);
+
+      // Door PointLight
+      const dLight = new THREE.PointLight(meta.accentHex, 1.5, 11);
+      dLight.position.set(0, 2.6, 1.4);
+      doorGroup.add(dLight);
+
+      // Door Leaf Hinges
+      let hingeLeft = null;
+      let hingeRight = null;
+      const extras = {};
+
+      if (!isDouble) {
+        hingeLeft = new THREE.Group();
+        hingeLeft.position.set(-doorW / 2, 0.15, 0);
+
+        const leafMat = new THREE.MeshStandardMaterial({
+          color: meta.leafColor,
+          roughness: 0.55,
+          metalness: 0.15
+        });
+        const leaf = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, 0.16), leafMat);
+        leaf.position.set(doorW / 2, doorH / 2, 0);
+        leaf.castShadow = true;
+        leaf.userData = { doorIndex: idx };
+        hingeLeft.add(leaf);
+
+        // Gold Trim Border & Handle
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.35, doorH - 0.45, 0.19), goldMat);
+        trim.position.set(doorW / 2, doorH / 2, 0);
+        trim.userData = { doorIndex: idx };
+        // Hollow look using inner recessed panel
+        const innerPanel = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.48, doorH - 0.58, 0.21), leafMat);
+        innerPanel.position.set(doorW / 2, doorH / 2, 0);
+        innerPanel.userData = { doorIndex: idx };
+        hingeLeft.add(trim, innerPanel);
+
+        // Door-Specific 3D Ornament on Leaf
+        if (idx === 1) {
+          // Door 2: Candy-Cane Stripes
+          for (let s = 0; s < 5; s++) {
+            const stripe = new THREE.Mesh(
+              new THREE.BoxGeometry(doorW - 0.5, 0.22, 0.23),
+              new THREE.MeshStandardMaterial({ color: 0xd92638, roughness: 0.4 })
+            );
+            stripe.position.set(doorW / 2, 0.65 + s * 0.62, 0);
+            stripe.userData = { doorIndex: idx };
+            hingeLeft.add(stripe);
+          }
+        } else if (idx === 2) {
+          // Door 3: Crimson Wax Seal Centerpiece
+          const sealMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.32, 0.32, 0.08, 20),
+            new THREE.MeshStandardMaterial({ color: 0xb81d28, roughness: 0.35 })
+          );
+          sealMesh.rotation.x = Math.PI / 2;
+          sealMesh.position.set(doorW / 2, doorH * 0.52, 0.12);
+          sealMesh.userData = { doorIndex: idx };
+          hingeLeft.add(sealMesh);
+          extras.sealMesh = sealMesh;
+        } else if (idx === 4) {
+          // Door 5: Glowing Brass Gramophone / Resonance Ring
+          const ringMesh = new THREE.Mesh(
+            new THREE.TorusGeometry(0.45, 0.05, 12, 32),
+            new THREE.MeshBasicMaterial({ color: 0xc7a6ff })
+          );
+          ringMesh.position.set(doorW / 2, doorH * 0.54, 0.13);
+          ringMesh.userData = { doorIndex: idx };
+          hingeLeft.add(ringMesh);
+          extras.voiceRing = ringMesh;
+        }
+
+        // Brass Doorknob
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), goldMat);
+        knob.position.set(doorW - 0.26, doorH * 0.48, 0.14);
+        knob.userData = { doorIndex: idx };
+        hingeLeft.add(knob);
+
+        doorGroup.add(hingeLeft);
+      } else {
+        // DOOR 7: Grand Double Sanctuary Doors
+        const halfW = doorW / 2;
+        const leafMat = new THREE.MeshStandardMaterial({
+          color: meta.leafColor,
+          roughness: 0.45,
+          metalness: 0.25
+        });
+
+        hingeLeft = new THREE.Group();
+        hingeLeft.position.set(-halfW, 0.15, 0);
+        const leftLeaf = new THREE.Mesh(new THREE.BoxGeometry(halfW - 0.03, doorH, 0.18), leafMat);
+        leftLeaf.position.set(halfW / 2, doorH / 2, 0);
+        leftLeaf.userData = { doorIndex: idx };
+        const leftFiligree = new THREE.Mesh(new THREE.BoxGeometry(halfW - 0.32, doorH - 0.5, 0.21), goldMat);
+        leftFiligree.position.set(halfW / 2, doorH / 2, 0);
+        leftFiligree.userData = { doorIndex: idx };
+        hingeLeft.add(leftLeaf, leftFiligree);
+
+        hingeRight = new THREE.Group();
+        hingeRight.position.set(halfW, 0.15, 0);
+        const rightLeaf = new THREE.Mesh(new THREE.BoxGeometry(halfW - 0.03, doorH, 0.18), leafMat);
+        rightLeaf.position.set(-halfW / 2, doorH / 2, 0);
+        rightLeaf.userData = { doorIndex: idx };
+        const rightFiligree = new THREE.Mesh(new THREE.BoxGeometry(halfW - 0.32, doorH - 0.5, 0.21), goldMat);
+        rightFiligree.position.set(-halfW / 2, doorH / 2, 0);
+        rightFiligree.userData = { doorIndex: idx };
+        hingeRight.add(rightLeaf, rightFiligree);
+
+        // Glowing center light seam
+        const seamGlow = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.14, doorH),
+          new THREE.MeshBasicMaterial({ color: 0xffe8b3, transparent: true, opacity: 0.85 })
+        );
+        seamGlow.position.set(0, doorH / 2 + 0.15, 0.11);
+        doorGroup.add(seamGlow);
+        extras.seamGlow = seamGlow;
+
+        doorGroup.add(hingeLeft, hingeRight);
+      }
+
+      // Door 6 Special: Aurora Ribbon Overhead
+      if (idx === 5) {
+        const auroraGeo = new THREE.PlaneGeometry(14, 3.2, 24, 4);
+        const auroraMat = new THREE.MeshBasicMaterial({
+          color: 0x3ef0b5,
+          transparent: true,
+          opacity: 0.28,
+          side: THREE.DoubleSide
+        });
+        const auroraRibbon = new THREE.Mesh(auroraGeo, auroraMat);
+        auroraRibbon.position.set(0, 6.8, -1.5);
+        auroraRibbon.rotation.x = 0.35;
+        doorGroup.add(auroraRibbon);
+        extras.auroraRibbon = auroraRibbon;
+      }
+
+      scene.add(doorGroup);
+      doorObjects.push({
+        group: doorGroup,
+        hingeLeft,
+        hingeRight,
+        light: dLight,
+        portalGlow,
+        isOpen: false,
+        extras
+      });
+    });
+
+    // =========================================================================
+    // 5. DOOR 7 FINALE CLEARING: SANTA SLEIGH SILHOUETTE & 3D FIREWORKS
+    // =========================================================================
+    const finaleClearing = new THREE.Group();
+    finaleClearing.position.set(0, 0, -98);
+    scene.add(finaleClearing);
+
+    // Glowing Full Moon behind Door 7
+    const fullMoon = new THREE.Mesh(
+      new THREE.CircleGeometry(4.5, 32),
+      new THREE.MeshBasicMaterial({ color: 0xfff3d1 })
+    );
+    fullMoon.position.set(0, 9.5, -24);
+    finaleClearing.add(fullMoon);
+
+    // Flying Santa Sleigh + Reindeer Silhouette Group
+    const santaFlyGroup = new THREE.Group();
+    santaFlyGroup.position.set(-18, 9.2, -16);
+    const sleighBody = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 0.65, 0.8),
+      new THREE.MeshBasicMaterial({ color: 0x160b14 })
+    );
+    const santaHat = new THREE.Mesh(
+      new THREE.ConeGeometry(0.28, 0.65, 8),
+      new THREE.MeshBasicMaterial({ color: 0xd92638 })
+    );
+    santaHat.position.set(-0.2, 0.65, 0);
+    santaFlyGroup.add(sleighBody, santaHat);
+
+    for (let r = 0; r < 3; r++) {
+      const deer = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 0.42, 0.3),
+        new THREE.MeshBasicMaterial({ color: 0x160b14 })
+      );
+      deer.position.set(1.6 + r * 1.1, 0.12 + Math.sin(r) * 0.1, 0);
+      santaFlyGroup.add(deer);
+      if (r === 2) {
+        // Rudolph Red Nose
+        const nose = new THREE.Mesh(
+          new THREE.SphereGeometry(0.11, 8, 8),
+          new THREE.MeshBasicMaterial({ color: 0xff2a3c })
+        );
+        nose.position.set(1.98 + r * 1.1, 0.2, 0);
+        santaFlyGroup.add(nose);
+      }
+    }
+    finaleClearing.add(santaFlyGroup);
+
+    // Volumetric Falling Snow & Golden Bokeh Particles
+    const snowCount = 1100;
+    const snowGeo = new THREE.BufferGeometry();
+    const snowPos = new Float32Array(snowCount * 3);
+    for (let i = 0; i < snowCount; i++) {
+      snowPos[i * 3] = (Math.random() - 0.5) * 36;
+      snowPos[i * 3 + 1] = Math.random() * 16;
+      snowPos[i * 3 + 2] = 14 - Math.random() * 130;
+    }
+    snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
+    const snowPoints = new THREE.Points(
+      snowGeo,
+      new THREE.PointsMaterial({ color: 0xffffff, size: 0.11, transparent: true, opacity: 0.82 })
+    );
+    scene.add(snowPoints);
+
+    // Active Particle Bursts (Confetti, Sky Lanterns, Fireworks)
+    const activeBursts = [];
+
+    function spawnParticleBurst(originVec3, colorsHex = [0xffe6a3, 0xff5e7e, 0x4ee8b5], count = 75, upwardBias = 0.04) {
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+      const velocities = [];
+
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = originVec3.x;
+        positions[i * 3 + 1] = originVec3.y;
+        positions[i * 3 + 2] = originVec3.z;
+
+        const c = new THREE.Color(colorsHex[i % colorsHex.length]);
+        colors[i * 3] = c.r;
+        colors[i * 3 + 1] = c.g;
+        colors[i * 3 + 2] = c.b;
+
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI;
+        const speed = 0.04 + Math.random() * 0.14;
+        velocities.push({
+          vx: Math.sin(phi) * Math.cos(theta) * speed,
+          vy: Math.cos(phi) * speed + upwardBias,
+          vz: Math.sin(phi) * Math.sin(theta) * speed
+        });
+      }
+
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+
+      const mat = new THREE.PointsMaterial({
+        size: 0.18,
+        vertexColors: true,
+        transparent: true,
+        opacity: 1
+      });
+      const points = new THREE.Points(geo, mat);
+      scene.add(points);
+      activeBursts.push({ points, velocities, life: 1.0 });
+    }
+
+    // Floating Sky Lantern for Door 6
+    let skyLanternMesh = null;
+    function releaseSkyLantern() {
+      if (skyLanternMesh) scene.remove(skyLanternMesh);
+      const lanternGroup = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.22, 0.55, 12),
+        new THREE.MeshBasicMaterial({ color: 0xffcf70, transparent: true, opacity: 0.92 })
+      );
+      const glow = new THREE.PointLight(0xffb84d, 2.2, 9);
+      lanternGroup.add(body, glow);
+      lanternGroup.position.set(0, 1.5, DOOR_Z_POSITIONS[5] - 1.2);
+      scene.add(lanternGroup);
+      skyLanternMesh = lanternGroup;
+
+      gsap.to(lanternGroup.position, {
+        y: 12.5,
+        z: DOOR_Z_POSITIONS[5] - 8,
+        duration: 6.5,
+        ease: "power1.out"
+      });
+      audio.playDoor6Aurora();
+    }
+
+    function launchFireworksShow() {
+      const baseZ = -104;
+      const bursts = [
+        { pos: new THREE.Vector3(-4.5, 7.5, baseZ), cols: [0xffe6a3, 0xff4d6d, 0xffffff], delay: 0 },
+        { pos: new THREE.Vector3(4.8, 8.5, baseZ - 2), cols: [0x4ee8b5, 0x7cc6fe, 0xffe6a3], delay: 450 },
+        { pos: new THREE.Vector3(0, 9.8, baseZ - 4), cols: [0xffd166, 0xff758f, 0xc77dff], delay: 900 }
+      ];
+      bursts.forEach((b) => {
+        setTimeout(() => {
+          spawnParticleBurst(b.pos, b.cols, 110, 0.02);
+          audio.playFireworkPop();
+        }, b.delay);
+      });
+    }
+
+    // =========================================================================
+    // 6. WALKTHROUGH STATE MACHINE & CAMERA CHOREOGRAPHY
+    // =========================================================================
+    let currentDoorIdx = -1; // -1 = Welcome Screen, 0..6 = Doors 1..7, 7 = Finale
+    let isTransitioning = false;
+    let isCurrentDoorOpened = false;
+
+    const welcomeOverlay = document.getElementById("welcome-overlay");
+    const doorPromptHud = document.getElementById("door-prompt-hud");
+    const doorRevealOverlay = document.getElementById("door-reveal-overlay");
+    const finaleModal = document.getElementById("finale-modal");
+    const reopenFinaleBtn = document.getElementById("reopen-finale-btn");
+
+    function updateProgressHud(activeIdx) {
+      const label = document.getElementById("hud-door-label");
+      const dots = document.querySelectorAll(".door-step-dot");
+      if (activeIdx < 0) {
+        label.textContent = "Sanctuary";
+      } else if (activeIdx < 7) {
+        label.textContent = `Door ${DOOR_METADATA[activeIdx].roman} / VII`;
+      } else {
+        label.textContent = "Finale ✦";
+      }
+      dots.forEach((dot, i) => {
+        dot.classList.remove("active", "completed");
+        if (i === activeIdx) dot.classList.add("active");
+        else if (i < activeIdx) dot.classList.add("completed");
+      });
+    }
+
+    function crossfadeAtmosphere(doorIdx) {
+      const meta = DOOR_METADATA[Math.min(doorIdx, 6)];
+      const targetColor = new THREE.Color(meta.fogColor);
+      gsap.to(scene.fog.color, {
+        r: targetColor.r,
+        g: targetColor.g,
+        b: targetColor.b,
+        duration: 1.2
+      });
+      renderer.setClearColor(targetColor, 1);
+    }
+
+    function approachDoor(idx) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+      currentDoorIdx = idx;
+      isCurrentDoorOpened = false;
+
+      doorRevealOverlay.classList.add("hidden");
+      doorRevealOverlay.classList.remove("flex");
+      finaleModal.classList.add("hidden");
+      finaleModal.classList.remove("flex");
+      reopenFinaleBtn.classList.add("hidden");
+
+      updateProgressHud(idx);
+      crossfadeAtmosphere(idx);
+      audio.playWalkWhoosh();
+
+      const targetZ = DOOR_Z_POSITIONS[idx] + 5.6;
+      gsap.to(camera.position, {
+        x: 0,
+        y: 2.15,
+        z: targetZ,
+        duration: 1.55,
+        ease: "power2.inOut",
+        onUpdate: () => {
+          travelerLight.position.set(camera.position.x, 3.0, camera.position.z - 1.5);
+        },
+        onComplete: () => {
+          isTransitioning = false;
+          showDoorPrompt(idx);
+        }
+      });
+    }
+
+    function showDoorPrompt(idx) {
+      const meta = DOOR_METADATA[idx];
+      document.getElementById("prompt-door-num").textContent = `Door ${meta.roman} of VII`;
+      document.getElementById("prompt-door-title").textContent = meta.name;
+
+      const unlockBtn = document.getElementById("unlock-door-btn");
+      const d7Wrap = document.getElementById("door7-hold-wrapper");
+
+      if (idx === 6) {
+        document.getElementById("prompt-door-hint").textContent =
+          "The final threshold awaits — press and hold the seal";
+        unlockBtn.classList.add("hidden");
+        d7Wrap.classList.remove("hidden");
+        d7Wrap.classList.add("flex");
+      } else {
+        document.getElementById("prompt-door-hint").textContent =
+          "Click the door in 3D or tap below to open";
+        unlockBtn.classList.remove("hidden");
+        d7Wrap.classList.add("hidden");
+        d7Wrap.classList.remove("flex");
+      }
+
+      doorPromptHud.classList.remove("hidden");
+    }
+
+    function openCurrentDoor() {
+      if (isTransitioning || isCurrentDoorOpened || currentDoorIdx < 0 || currentDoorIdx > 6) return;
+      isCurrentDoorOpened = true;
+      doorPromptHud.classList.add("hidden");
+
+      const idx = currentDoorIdx;
+      const dObj = doorObjects[idx];
+      dObj.isOpen = true;
+
+      // Boost portal glow & door light
+      gsap.to(dObj.portalGlow.material, { opacity: 0.72, duration: 0.8 });
+      gsap.to(dObj.light, { intensity: 3.6, duration: 0.8 });
+
+      const doorOrigin = new THREE.Vector3(0, 2.0, DOOR_Z_POSITIONS[idx]);
+
+      if (idx === 0) {
+        // Door 1: Smooth antique swing + warm golden motes
+        audio.playDoor1Memory();
+        gsap.to(dObj.hingeLeft.rotation, { y: -Math.PI * 0.58, duration: 1.15, ease: "power2.out" });
+        spawnParticleBurst(doorOrigin, [0xffe6a3, 0xffb347], 60, 0.03);
+        setTimeout(() => showDoorRevealCard(0), 550);
+      } else if (idx === 1) {
+        // Door 2: Playful wobble -> spring pop open + confetti burst
+        audio.playDoor2Funny();
+        gsap.timeline()
+          .to(dObj.group.rotation, { z: 0.05, duration: 0.08 })
+          .to(dObj.group.rotation, { z: -0.05, duration: 0.08 })
+          .to(dObj.group.rotation, { z: 0.03, duration: 0.07 })
+          .to(dObj.group.rotation, { z: 0, duration: 0.07 })
+          .to(dObj.hingeLeft.rotation, { y: -Math.PI * 0.62, duration: 0.9, ease: "back.out(1.7)" });
+        spawnParticleBurst(doorOrigin, [0xff5e7e, 0xffe6a3, 0x7cc6fe, 0xffffff], 95, 0.06);
+        setTimeout(() => showDoorRevealCard(1), 650);
+      } else if (idx === 2) {
+        // Door 3: Wax seal melts + harp glissando
+        audio.playDoor3Compliment();
+        if (dObj.extras.sealMesh) {
+          gsap.to(dObj.extras.sealMesh.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.45 });
+        }
+        gsap.to(dObj.hingeLeft.rotation, { y: -Math.PI * 0.58, duration: 1.1, delay: 0.25, ease: "power2.out" });
+        spawnParticleBurst(doorOrigin, [0xffd166, 0xff758f], 70, 0.04);
+        setTimeout(() => showDoorRevealCard(2), 600);
+      } else if (idx === 3) {
+        // Door 4: Camera shutter + gallery swing
+        audio.playDoor4Photo();
+        gsap.to(dObj.hingeLeft.rotation, { y: -Math.PI * 0.58, duration: 1.05, ease: "power2.out" });
+        spawnParticleBurst(doorOrigin, [0x7cc6fe, 0xffe6a3], 55, 0.03);
+        setTimeout(() => showDoorRevealCard(3), 500);
+      } else if (idx === 4) {
+        // Door 5: Voice portal spin-up + violet light surge
+        audio.playDoor5SpinUp();
+        gsap.to(dObj.hingeLeft.rotation, { y: -Math.PI * 0.58, duration: 1.1, ease: "power2.out" });
+        spawnParticleBurst(doorOrigin, [0xc77dff, 0x7cc6fe], 70, 0.03);
+        setTimeout(() => showDoorRevealCard(4), 550);
+      } else if (idx === 5) {
+        // Door 6: Aurora portal open + automatic sky lantern release
+        gsap.to(dObj.hingeLeft.rotation, { y: -Math.PI * 0.6, duration: 1.15, ease: "power2.out" });
+        releaseSkyLantern();
+        setTimeout(() => showDoorRevealCard(5), 600);
+      } else if (idx === 6) {
+        // Door 7: Grand Double Doors Swing Wide & Camera Surges Into Finale Clearing
+        audio.playDoor7Finale();
+        if (dObj.extras.seamGlow) {
+          gsap.to(dObj.extras.seamGlow.material, { opacity: 0, duration: 0.4 });
+        }
+        gsap.to(dObj.hingeLeft.rotation, { y: -Math.PI * 0.64, duration: 1.35, ease: "power2.out" });
+        gsap.to(dObj.hingeRight.rotation, { y: Math.PI * 0.64, duration: 1.35, ease: "power2.out" });
+
+        // Surge camera right through Door 7 into the North Pole clearing
+        gsap.to(camera.position, {
+          x: 0,
+          y: 2.6,
+          z: -91,
+          duration: 2.1,
+          delay: 0.45,
+          ease: "power2.inOut",
+          onComplete: () => {
+            updateProgressHud(7);
+            launchFireworksShow();
+            setTimeout(() => {
+              openFinaleLetterModal();
+            }, 950);
+          }
+        });
+      }
+    }
+
+    function showDoorRevealCard(idx) {
+      const meta = DOOR_METADATA[idx];
+      document.getElementById("reveal-badge").textContent = `Door ${meta.roman} • ${meta.name}`;
+
+      const textBlock = document.getElementById("reveal-text-block");
+      const polaroidBlock = document.getElementById("reveal-polaroid-block");
+      const voiceBlock = document.getElementById("reveal-voice-block");
+      const lanternBlock = document.getElementById("reveal-lantern-block");
+
+      textBlock.classList.add("hidden");
+      polaroidBlock.classList.add("hidden");
+      voiceBlock.classList.add("hidden");
+      lanternBlock.classList.add("hidden");
+
+      if (idx === 0) {
+        textBlock.classList.remove("hidden");
+        document.getElementById("reveal-title").textContent = config.door1.title;
+        document.getElementById("reveal-body").textContent = config.door1.body;
+      } else if (idx === 1) {
+        textBlock.classList.remove("hidden");
+        document.getElementById("reveal-title").textContent = config.door2.title;
+        document.getElementById("reveal-body").textContent = config.door2.body;
+      } else if (idx === 2) {
+        textBlock.classList.remove("hidden");
+        document.getElementById("reveal-title").textContent = `Why You Shine, ${config.recipient}`;
+        document.getElementById("reveal-body").textContent = config.door3.body;
+      } else if (idx === 3) {
+        polaroidBlock.classList.remove("hidden");
+        const inner = document.getElementById("polaroid-inner");
+        inner.classList.remove("rotate-y-180");
+        document.getElementById("door4-photo-img").src = config.door4.image || generateDefaultPolaroidArt();
+        document.getElementById("door4-photo-caption").textContent = config.door4.caption;
+        document.getElementById("door4-back-note").textContent = config.door4.backNote;
+      } else if (idx === 4) {
+        voiceBlock.classList.remove("hidden");
+        setupDoor5Player();
+      } else if (idx === 5) {
+        textBlock.classList.remove("hidden");
+        lanternBlock.classList.remove("hidden");
+        document.getElementById("reveal-title").textContent = `A Wish for ${config.recipient}`;
+        document.getElementById("reveal-body").textContent = config.door6.body;
+      }
+
+      document.getElementById("walk-through-btn").textContent =
+        idx < 5 ? `Walk Through to Door ${DOOR_METADATA[idx + 1].roman} →` : "Approach the Final Sanctuary →";
+
+      doorRevealOverlay.classList.remove("hidden");
+      doorRevealOverlay.classList.add("flex");
+    }
+
+    // =========================================================================
+    // 7. DOOR 5 VOICE MESSAGE WAVEFORM PLAYER
+    // =========================================================================
+    let voicePlaying = false;
+    let voiceAnimId = null;
+
+    function setupDoor5Player() {
+      voicePlaying = false;
+      updateVoicePlayIcons(false);
+      const audioEl = document.getElementById("door5-audio-el");
+      const statusTxt = document.getElementById("voice-status-text");
+
+      if (config.door5.voiceBase64) {
+        audioEl.src = config.door5.voiceBase64;
+        statusTxt.textContent = `Personal voice recording from ${config.sender}`;
+      } else {
+        audioEl.removeAttribute("src");
+        statusTxt.textContent = `Music-box dedication composed for ${config.recipient}`;
+      }
+      drawVoiceWave(0);
+    }
+
+    function updateVoicePlayIcons(playing) {
+      document.getElementById("voice-play-icon").classList.toggle("hidden", playing);
+      document.getElementById("voice-pause-icon").classList.toggle("hidden", !playing);
+    }
+
+    function drawVoiceWave(phase) {
+      const canvas = document.getElementById("voice-wave-canvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const baseR = 86;
+      const bars = 48;
+
+      for (let i = 0; i < bars; i++) {
+        const angle = (i / bars) * Math.PI * 2;
+        const amp = voicePlaying
+          ? 12 + Math.sin(phase * 6 + i * 0.65) * 10 + Math.cos(phase * 11 - i * 0.4) * 7
+          : 4;
+        const x1 = cx + Math.cos(angle) * baseR;
+        const y1 = cy + Math.sin(angle) * baseR;
+        const x2 = cx + Math.cos(angle) * (baseR + amp);
+        const y2 = cy + Math.sin(angle) * (baseR + amp);
+
+        ctx.strokeStyle = i % 2 === 0 ? "#e7c27d" : "#c7a6ff";
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      if (voicePlaying) {
+        voiceAnimId = requestAnimationFrame(() => drawVoiceWave(phase + 0.04));
+      }
+    }
+
+    document.getElementById("play-voice-btn").addEventListener("click", () => {
+      audio.unlockAndEnable();
+      const audioEl = document.getElementById("door5-audio-el");
+
+      if (voicePlaying) {
+        voicePlaying = false;
+        updateVoicePlayIcons(false);
+        audioEl.pause();
+        audio.stopVoiceMelody();
+        if (voiceAnimId) cancelAnimationFrame(voiceAnimId);
+        drawVoiceWave(0);
+        return;
+      }
+
+      voicePlaying = true;
+      updateVoicePlayIcons(true);
+      drawVoiceWave(0);
+
+      if (config.door5.voiceBase64) {
+        audioEl.currentTime = 0;
+        audioEl.play().catch(() => {});
+        audioEl.onended = () => {
+          voicePlaying = false;
+          updateVoicePlayIcons(false);
+        };
+      } else {
+        audio.startVoiceMelody(() => {
+          voicePlaying = false;
+          updateVoicePlayIcons(false);
+        });
+      }
+    });
+
+    // =========================================================================
+    // 8. DOOR 7 PRESS-AND-HOLD SEAL & SCRATCH-OFF POSTSCRIPT
+    // =========================================================================
+    const holdBtn = document.getElementById("door7-hold-btn");
+    const ringEl = document.getElementById("door7-ring");
+    const holdText = document.getElementById("door7-hold-text");
+    let holdProgress = 0;
+    let isHolding = false;
+    let holdRaf = null;
+    let lastPulseTick = 0;
+
+    function tickHoldSeal() {
+      if (!isHolding) {
+        holdProgress = Math.max(0, holdProgress - 0.035);
+        ringEl.style.strokeDashoffset = 220 * (1 - holdProgress);
+        if (holdProgress > 0) {
+          holdRaf = requestAnimationFrame(tickHoldSeal);
+        } else {
+          holdText.textContent = "Hold";
+        }
+        return;
+      }
+
+      holdProgress = Math.min(1, holdProgress + 0.018);
+      ringEl.style.strokeDashoffset = 220 * (1 - holdProgress);
+      holdText.textContent = `${Math.round(holdProgress * 100)}%`;
+
+      if (holdProgress - lastPulseTick >= 0.2) {
+        lastPulseTick = holdProgress;
+        audio.playHoldPulse(holdProgress);
+      }
+
+      if (holdProgress >= 1) {
+        isHolding = false;
+        openCurrentDoor();
+        return;
+      }
+      holdRaf = requestAnimationFrame(tickHoldSeal);
+    }
+
+    function startHold(e) {
+      e.preventDefault();
+      audio.unlockAndEnable();
+      isHolding = true;
+      lastPulseTick = 0;
+      cancelAnimationFrame(holdRaf);
+      holdRaf = requestAnimationFrame(tickHoldSeal);
+    }
+
+    function endHold() {
+      isHolding = false;
+    }
+
+    holdBtn.addEventListener("mousedown", startHold);
+    holdBtn.addEventListener("touchstart", startHold, { passive: false });
+    window.addEventListener("mouseup", endHold);
+    window.addEventListener("touchend", endHold);
+
+    // Scratch-Off Foil Canvas on Door 7 Grand Letter
+    function initPostscriptScratch() {
+      const canvas = document.getElementById("ps-scratch-canvas");
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(260, Math.floor(rect.width));
+      canvas.height = Math.max(68, Math.floor(rect.height));
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#cfa04c");
+      grad.addColorStop(0.5, "#f3d58d");
+      grad.addColorStop(1, "#b88435");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#2b1a0e";
+      ctx.font = "600 12px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("✦ Scratch Gold Foil to Reveal P.S. ✦", canvas.width / 2, canvas.height / 2 + 4);
+
+      let scratching = false;
+      function scratchAt(clientX, clientY) {
+        const r = canvas.getBoundingClientRect();
+        const x = ((clientX - r.left) / r.width) * canvas.width;
+        const y = ((clientY - r.top) / r.height) * canvas.height;
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      canvas.onmousedown = (e) => { scratching = true; scratchAt(e.clientX, e.clientY); };
+      canvas.onmousemove = (e) => { if (scratching) scratchAt(e.clientX, e.clientY); };
+      window.addEventListener("mouseup", () => { scratching = false; });
+
+      canvas.ontouchstart = (e) => {
+        e.preventDefault();
+        scratching = true;
+        const t = e.touches[0];
+        scratchAt(t.clientX, t.clientY);
+      };
+      canvas.ontouchmove = (e) => {
+        e.preventDefault();
+        if (scratching) {
+          const t = e.touches[0];
+          scratchAt(t.clientX, t.clientY);
+        }
+      };
+      canvas.ontouchend = () => { scratching = false; };
+    }
+
+    function openFinaleLetterModal() {
+      document.getElementById("finale-heading").textContent = `Dearest ${config.recipient},`;
+      document.getElementById("finale-letter-body").textContent = config.door7.letter;
+      document.getElementById("finale-sender").textContent = config.sender;
+      document.getElementById("finale-postscript").textContent = config.door7.postscript;
+
+      finaleModal.classList.remove("hidden");
+      finaleModal.classList.add("flex");
+      reopenFinaleBtn.classList.add("hidden");
+      setTimeout(initPostscriptScratch, 60);
+    }
+
+    // =========================================================================
+    // 9. RAYCASTING ON 3D DOORS + UI EVENT LISTENERS
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    renderer.domElement.addEventListener("click", (e) => {
+      if (isTransitioning || currentDoorIdx < 0 || currentDoorIdx > 6 || isCurrentDoorOpened) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const hits = raycaster.intersectObjects(doorObjects[currentDoorIdx].group.children, true);
+      if (hits.length > 0 && currentDoorIdx < 6) {
+        audio.unlockAndEnable();
+        openCurrentDoor();
+      }
+    });
+
+    // Welcome CTA
+    document.getElementById("begin-walk-btn").addEventListener("click", () => {
+      audio.unlockAndEnable();
+      welcomeOverlay.style.opacity = "0";
+      setTimeout(() => {
+        welcomeOverlay.classList.add("hidden");
+      }, 650);
+      approachDoor(0);
+    });
+
+    // Unlock Door Button (Doors 1–6)
+    document.getElementById("unlock-door-btn").addEventListener("click", () => {
+      audio.unlockAndEnable();
+      openCurrentDoor();
+    });
+
+    // Walk Through Threshold Button
+    document.getElementById("walk-through-btn").addEventListener("click", () => {
+      voicePlaying = false;
+      audio.stopVoiceMelody();
+      if (currentDoorIdx < 6) {
+        approachDoor(currentDoorIdx + 1);
+      }
+    });
+
+    // Polaroid Flip on Door 4
+    document.getElementById("polaroid-flip-container").addEventListener("click", () => {
+      document.getElementById("polaroid-inner").classList.toggle("rotate-y-180");
+      audio.playDoor4Photo();
+    });
+
+    // Release Extra Sky Lantern on Door 6
+    document.getElementById("release-lantern-btn").addEventListener("click", () => {
+      releaseSkyLantern();
+    });
+
+    // Progress Tracker Dots Quick Jump
+    document.querySelectorAll(".door-step-dot").forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const target = parseInt(dot.dataset.jump, 10);
+        audio.unlockAndEnable();
+        welcomeOverlay.classList.add("hidden");
+        approachDoor(target);
+      });
+    });
+
+    // Finale Modal Controls
+    document.getElementById("minimize-finale-btn").addEventListener("click", () => {
+      finaleModal.classList.add("hidden");
+      finaleModal.classList.remove("flex");
+      reopenFinaleBtn.classList.remove("hidden");
+    });
+
+    reopenFinaleBtn.addEventListener("click", () => {
+      openFinaleLetterModal();
+    });
+
+    document.getElementById("finale-fireworks-btn").addEventListener("click", () => {
+      audio.unlockAndEnable();
+      launchFireworksShow();
+    });
+
+    document.getElementById("replay-walk-btn").addEventListener("click", () => {
+      // Reset all doors closed
+      doorObjects.forEach((d) => {
+        d.isOpen = false;
+        if (d.hingeLeft) d.hingeLeft.rotation.y = 0;
+        if (d.hingeRight) d.hingeRight.rotation.y = 0;
+        d.portalGlow.material.opacity = 0.14;
+        d.light.intensity = 1.5;
+        if (d.extras.sealMesh) d.extras.sealMesh.scale.set(1, 1, 1);
+        if (d.extras.seamGlow) d.extras.seamGlow.material.opacity = 0.85;
+      });
+      approachDoor(0);
+    });
+
+    // Sound Toggle
+    function updateSoundIcons(on) {
+      document.getElementById("sound-icon-on").classList.toggle("hidden", !on);
+      document.getElementById("sound-icon-off").classList.toggle("hidden", on);
+    }
+
+    document.getElementById("sound-toggle-btn").addEventListener("click", () => {
+      audio.toggle();
+    });
+
+    // =========================================================================
+    // 10. GREY FX CREATOR STUDIO + LIVE VOICE RECORDER + IMAGE COMPRESSOR
+    // =========================================================================
+    const creatorDrawer = document.getElementById("creator-drawer");
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recTimer = null;
+
+    function syncTextsToDom() {
+      document.getElementById("welcome-recipient").textContent = `For ${config.recipient}`;
+    }
+    syncTextsToDom();
+
+    function openCreatorStudio() {
+      document.getElementById("in-recipient").value = config.recipient;
+      document.getElementById("in-sender").value = config.sender;
+      document.getElementById("in-theme").value = config.theme;
+      document.getElementById("in-d1-title").value = config.door1.title;
+      document.getElementById("in-d1-body").value = config.door1.body;
+      document.getElementById("in-d2-title").value = config.door2.title;
+      document.getElementById("in-d2-body").value = config.door2.body;
+      document.getElementById("in-d3-body").value = config.door3.body;
+      document.getElementById("in-d4-caption").value = config.door4.caption;
+      document.getElementById("in-d4-back").value = config.door4.backNote;
+      document.getElementById("in-d6-body").value = config.door6.body;
+      document.getElementById("in-d7-letter").value = config.door7.letter;
+      document.getElementById("in-d7-ps").value = config.door7.postscript;
+      document.getElementById("rec-status-badge").textContent = config.door5.voiceBase64
+        ? "✓ Voice Note Saved"
+        : "Music-Box Default";
+
+      creatorDrawer.classList.remove("translate-x-full");
+    }
+
+    function readCreatorInputs() {
+      config.recipient = document.getElementById("in-recipient").value.trim() || DEFAULT_CONFIG.recipient;
+      config.sender = document.getElementById("in-sender").value.trim() || DEFAULT_CONFIG.sender;
+      config.theme = document.getElementById("in-theme").value;
+      config.door1.title = document.getElementById("in-d1-title").value.trim() || DEFAULT_CONFIG.door1.title;
+      config.door1.body = document.getElementById("in-d1-body").value.trim() || DEFAULT_CONFIG.door1.body;
+      config.door2.title = document.getElementById("in-d2-title").value.trim() || DEFAULT_CONFIG.door2.title;
+      config.door2.body = document.getElementById("in-d2-body").value.trim() || DEFAULT_CONFIG.door2.body;
+      config.door3.body = document.getElementById("in-d3-body").value.trim() || DEFAULT_CONFIG.door3.body;
+      config.door4.caption = document.getElementById("in-d4-caption").value.trim() || DEFAULT_CONFIG.door4.caption;
+      config.door4.backNote = document.getElementById("in-d4-back").value.trim() || DEFAULT_CONFIG.door4.backNote;
+      config.door6.body = document.getElementById("in-d6-body").value.trim() || DEFAULT_CONFIG.door6.body;
+      config.door7.letter = document.getElementById("in-d7-letter").value.trim() || DEFAULT_CONFIG.door7.letter;
+      config.door7.postscript = document.getElementById("in-d7-ps").value.trim() || DEFAULT_CONFIG.door7.postscript;
+
+      syncTextsToDom();
+      applyThemePreset(config.theme);
+    }
+
+    function applyThemePreset(theme) {
+      if (theme === "aurora") {
+        hemiLight.color.setHex(0x6ee7b7);
+        travelerLight.color.setHex(0x34d399);
+      } else if (theme === "crimson") {
+        hemiLight.color.setHex(0xfda4af);
+        travelerLight.color.setHex(0xfb7185);
+      } else {
+        hemiLight.color.setHex(0x8ab4f8);
+        travelerLight.color.setHex(0xffb85c);
+      }
+    }
+
+    // Client-side Photo Compression for Door 4
+    document.getElementById("in-d4-photo").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 480;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          config.door4.image = canvas.toDataURL("image/jpeg", 0.72);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Live Voice Recorder for Door 5 (Max 8 seconds to keep URL compact)
+    const recStartBtn = document.getElementById("rec-start-btn");
+    const recStopBtn = document.getElementById("rec-stop-btn");
+    const recClearBtn = document.getElementById("rec-clear-btn");
+    const recBadge = document.getElementById("rec-status-badge");
+
+    recStartBtn.addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        recBadge.textContent = "Mic unavailable — using Music Box";
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            config.door5.voiceBase64 = reader.result;
+            recBadge.textContent = "✓ Voice Recorded!";
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        mediaRecorder.start();
+        recStartBtn.disabled = true;
+        recStopBtn.disabled = false;
+        let sec = 0;
+        recBadge.textContent = "● Recording 0s / 8s...";
+        recTimer = setInterval(() => {
+          sec++;
+          recBadge.textContent = `● Recording ${sec}s / 8s...`;
+          if (sec >= 8) recStopBtn.click();
+        }, 1000);
+      } catch (err) {
+        recBadge.textContent = "Mic permission denied";
+      }
+    });
+
+    recStopBtn.addEventListener("click", () => {
+      clearInterval(recTimer);
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      recStartBtn.disabled = false;
+      recStopBtn.disabled = true;
+    });
+
+    recClearBtn.addEventListener("click", () => {
+      config.door5.voiceBase64 = null;
+      recBadge.textContent = "Music-Box Default";
+    });
+
+    document.getElementById("open-studio-btn").addEventListener("click", openCreatorStudio);
+    document.getElementById("finale-create-btn").addEventListener("click", () => {
+      finaleModal.classList.add("hidden");
+      openCreatorStudio();
+    });
+    document.getElementById("close-studio-btn").addEventListener("click", () => {
+      creatorDrawer.classList.add("translate-x-full");
+    });
+
+    document.getElementById("apply-studio-btn").addEventListener("click", () => {
+      readCreatorInputs();
+      creatorDrawer.classList.add("translate-x-full");
+      if (currentDoorIdx >= 0 && currentDoorIdx <= 5 && isCurrentDoorOpened) {
+        showDoorRevealCard(currentDoorIdx);
+      } else if (currentDoorIdx >= 6) {
+        openFinaleLetterModal();
+      }
+    });
+
+    document.getElementById("share-studio-btn").addEventListener("click", () => {
+      readCreatorInputs();
+      const hash = encodeHash(config);
+      window.history.replaceState(null, "", hash);
+      const shareUrl = window.location.href;
+
+      const tempInput = document.createElement("textarea");
+      tempInput.value = shareUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(tempInput);
+
+      const toast = document.getElementById("studio-toast");
+      toast.style.opacity = "1";
+      setTimeout(() => { toast.style.opacity = "0"; }, 3200);
+    });
+
+    // =========================================================================
+    // 11. MAIN ANIMATION LOOP & RESPONSIVE RESIZE
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Gentle falling snow drift
+      const posAttr = snowPoints.geometry.attributes.position;
+      for (let i = 0; i < snowCount; i++) {
+        let y = posAttr.getY(i) - 0.025;
+        let x = posAttr.getX(i) + Math.sin(t + i) * 0.004;
+        if (y < 0) y = 16;
+        posAttr.setY(i, y);
+        posAttr.setX(i, x);
+      }
+      posAttr.needsUpdate = true;
+
+      // Animate Door 5 resonance ring & Door 6 Aurora ribbon
+      if (doorObjects[4]?.extras?.voiceRing) {
+        doorObjects[4].extras.voiceRing.rotation.z = t * 0.8;
+      }
+      if (doorObjects[5]?.extras?.auroraRibbon) {
+        doorObjects[5].extras.auroraRibbon.position.x = Math.sin(t * 0.6) * 1.4;
+      }
+
+      // Santa sleigh gliding across the moon in Finale Clearing
+      santaFlyGroup.position.x = ((t * 2.8) % 38) - 19;
+      santaFlyGroup.position.y = 9.2 + Math.sin(t * 1.8) * 0.45;
+
+      // Update active particle bursts
+      for (let b = activeBursts.length - 1; b >= 0; b--) {
+        const burst = activeBursts[b];
+        burst.life -= 0.012;
+        const pAttr = burst.points.geometry.attributes.position;
+        for (let i = 0; i < burst.velocities.length; i++) {
+          const v = burst.velocities[i];
+          pAttr.setX(i, pAttr.getX(i) + v.vx);
+          pAttr.setY(i, pAttr.getY(i) + v.vy);
+          pAttr.setZ(i, pAttr.getZ(i) + v.vz);
+          v.vy -= 0.0018; // Gravity
+        }
+        pAttr.needsUpdate = true;
+        burst.points.material.opacity = Math.max(0, burst.life);
+
+        if (burst.life <= 0) {
+          scene.remove(burst.points);
+          activeBursts.splice(b, 1);
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.onload = function () {
+      animate();
+    };
+  </script>
+</body>
+</html>

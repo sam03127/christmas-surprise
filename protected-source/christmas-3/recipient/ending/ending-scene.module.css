@@ -1,0 +1,77 @@
+.scene {
+  min-height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: 3rem 1.5rem 3rem;
+  text-align: center;
+}
+
+.tree {
+  width: min(54vw, 250px);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.3rem;
+  max-width: 36rem;
+}
+
+.title {
+  font-family: var(--t-display);
+  font-style: var(--t-display-style);
+  font-weight: var(--t-display-weight);
+  letter-spacing: var(--t-display-spacing);
+  text-transform: var(--t-display-transform);
+  font-size: clamp(2rem, 8vw, 3.8rem);
+  line-height: 1.1;
+  color: var(--t-ink);
+}
+
+.title span {
+  display: block;
+  color: var(--t-soft);
+  overflow-wrap: anywhere;
+}
+
+.closing {
+  color: var(--t-muted);
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.brand {
+  margin-top: 1rem;
+}
+
+@media (min-width: 900px) {
+  .scene {
+    grid-template-columns: auto 1fr;
+    justify-content: center;
+    gap: 5rem;
+    text-align: left;
+    padding: 3rem 8vw;
+  }
+
+  .tree {
+    width: 300px;
+  }
+
+  .copy {
+    align-items: flex-start;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+}

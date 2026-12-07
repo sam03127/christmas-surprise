@@ -3,22 +3,34 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build grey-fx/grey-fx-app --config grey-fx/grey-fx-app/vite.config.js",
+    "build": "npm run build:christmas-1 && npm run build:christmas-3",
+    "build:christmas-1": "vite build grey-fx/grey-fx-app --config grey-fx/grey-fx-app/vite.config.js",
+    "build:christmas-3": "vite build protected-source/christmas-3 --config protected-source/christmas-3/vite.config.js --base /projects/christmas-3/ --outDir ../../protected-projects/christmas-3 --emptyOutDir",
     "start": "tsx server.ts"
   },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/nodemailer": "^6.4.17"
+  },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "3.0.4",
     "@vitejs/plugin-react": "^5.2.0",
     "express": "^5.3.0",
+    "framer-motion": "^15.0.1",
+    "lucide-react": "^1.88.0",
     "mongoose": "^9.12.3",
+    "nodemailer": "^7.0.10",
     "postprocessing": "^6.39.6",
+    "qrcode.react": "^4.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.18.6",
     "three": "^0.187.0",
     "tsx": "^4.20.6",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "zod": "^4.6.7"
   }
 }

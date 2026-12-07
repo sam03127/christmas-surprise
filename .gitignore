@@ -7,6 +7,7 @@ node_modules/
 .vite/
 coverage/
 dist/
+protected-projects/christmas-3/
 *.log
 *.tar.gz
 .env

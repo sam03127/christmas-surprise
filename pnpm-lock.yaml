@@ -28,7 +28,7 @@ importers:
         version: 3.0.24
       '@bitdev/platforms.backend.gateway-server':
         specifier: ^1.0.19
-        version: 1.0.19(@types/express@4.17.25)(debug@4.4.3)(graphql@16.15.0)(supports-color@9.4.0)
+        version: 1.0.19(@types/express@5.0.6)(debug@4.4.3)(graphql@16.15.0)(supports-color@9.4.0)
       '@bitdev/platforms.examples.acme-web':
         specifier: ^1.0.20
         version: 1.0.20(@apollo/client@4.3.8)(@types/react@19.2.14)(@vitejs/plugin-react@5.2.0)(react-dom@19.2.4)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(supports-color@9.4.0)(vite@8.3.8)
@@ -56,6 +56,9 @@ importers:
       '@react-three/postprocessing':
         specifier: 3.0.4
         version: 3.0.4(@react-three/fiber@9.8.2)(@types/three@0.187.0)(react@19.2.4)(three@0.187.0)
+      '@supabase/supabase-js':
+        specifier: ^2.120.0
+        version: 2.120.0(@opentelemetry/api@1.10.0)
       '@teambit/mdx.ui.mdx-scope-context':
         specifier: 1.1.1
         version: 1.1.1(react@19.2.4)
@@ -65,12 +68,18 @@ importers:
       '@testing-library/jest-dom':
         specifier: 6.9.1
         version: 6.9.1
+      '@types/express':
+        specifier: ^5.0.6
+        version: 5.0.6
       '@types/find-root':
         specifier: ^1.1.4
         version: 1.1.4
       '@types/node':
         specifier: 22.13.14
         version: 22.13.14
+      '@types/nodemailer':
+        specifier: ^6.4.17
+        version: 6.4.24
       '@types/react':
         specifier: 19.2.14
         version: 19.2.14
@@ -92,15 +101,24 @@ importers:
       express:
         specifier: ^5.3.0
         version: 5.3.0(supports-color@9.4.0)
+      framer-motion:
+        specifier: ^15.0.1
+        version: 15.0.1(react-dom@19.2.4)(react@19.2.4)
       graphql:
         specifier: ^16.13.1
         version: 16.15.0
       jsdom:
         specifier: ^29.0.0
         version: 29.1.1
+      lucide-react:
+        specifier: ^1.88.0
+        version: 1.88.0(@types/react@19.2.14)(react@19.2.4)
       mongoose:
         specifier: ^9.12.3
         version: 9.12.3(socks@2.8.11)
+      nodemailer:
+        specifier: ^7.0.10
+        version: 7.0.13
       oxlint:
         specifier: 1.55.0
         version: 1.55.0(oxlint-tsgolint@0.17.0)
@@ -110,6 +128,9 @@ importers:
       postprocessing:
         specifier: ^6.39.6
         version: 6.39.6(three@0.187.0)
+      qrcode.react:
+        specifier: ^4.2.0
+        version: 4.2.0(react@19.2.4)
       react:
         specifier: ^19.2.0
         version: 19.2.4
@@ -140,6 +161,9 @@ importers:
       vitest:
         specifier: ^4.1.0
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.13.14)(@vitest/coverage-istanbul@4.1.12)(jsdom@29.1.1)(vite@8.3.8)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@bitdev/node.node-env':
         specifier: 6.0.29
@@ -204,7 +228,7 @@ importers:
     dependencies:
       '@bitdev/platforms.backend.gateway-server':
         specifier: ^1.0.19
-        version: 1.0.19(@types/express@4.17.25)(debug@4.4.3)(graphql@16.15.0)(supports-color@9.4.0)
+        version: 1.0.19(@types/express@5.0.6)(debug@4.4.3)(graphql@16.15.0)(supports-color@9.4.0)
       '@bitdev/platforms.platform':
         specifier: ^3.0.23
         version: 3.0.23
@@ -242,10 +266,16 @@ importers:
       mongoose:
         specifier: ^9.12.3
         version: 9.12.3(socks@2.8.11)
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.13.14)(@vitest/coverage-istanbul@4.1.12)(jsdom@29.1.1)(vite@8.3.8)
     devDependencies:
       '@bitdev/node.node-env':
         specifier: 6.0.29
         version: 6.0.29(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@opentelemetry/api@1.10.0)(@types/estree@1.0.10)(debug@4.4.3)(esbuild@0.27.7)(eslint-plugin-import@2.32.0)(eslint@8.57.1)(jsdom@29.1.1)(react-refresh@0.18.0)(rollup@4.68.8)(rxjs@7.8.2)(sass-embedded@1.108.2)(sass@1.98.0)(supports-color@9.4.0)(terser@5.51.4)(tsx@4.23.15)(typescript@5.9.3)(webpack@5.113.0)(yaml@2.9.1)
+      '@types/express':
+        specifier: ^5.0.6
+        version: 5.0.6
 
   node_modules/.bit_roots/bitdev.node_node-env@6.0.29:
     dependencies:
@@ -260,10 +290,10 @@ importers:
         version: file:grey-fx/grey-fx-app(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(supports-color@9.4.0)(vite@8.3.8)
       '@dvzffse16e/grey-fx.grey-fx-platform':
         specifier: workspace:*
-        version: file:grey-fx/grey-fx-platform(@types/express@4.17.25)(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(debug@4.4.3)(graphql@16.15.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(socks@2.8.11)(supports-color@9.4.0)(vite@8.3.8)(webpack@5.113.0)
+        version: file:grey-fx/grey-fx-platform(@types/express@5.0.6)(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(debug@4.4.3)(graphql@16.15.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(socks@2.8.11)(supports-color@9.4.0)(vite@8.3.8)(vitest@4.1.12)(webpack@5.113.0)
       '@dvzffse16e/grey-fx.surprise-service':
         specifier: workspace:*
-        version: file:grey-fx/surprise-service(debug@4.4.3)(react-refresh@0.18.0)(socks@2.8.11)(supports-color@9.4.0)(webpack@5.113.0)
+        version: file:grey-fx/surprise-service(debug@4.4.3)(react-refresh@0.18.0)(socks@2.8.11)(supports-color@9.4.0)(vitest@4.1.12)(webpack@5.113.0)
       '@mdx-js/mdx':
         specifier: 3.1.1
         version: 3.1.1(supports-color@9.4.0)
@@ -335,10 +365,10 @@ importers:
         version: file:grey-fx/grey-fx-app(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(supports-color@9.4.0)(vite@8.3.8)
       '@dvzffse16e/grey-fx.grey-fx-platform':
         specifier: workspace:*
-        version: file:grey-fx/grey-fx-platform(@types/express@4.17.25)(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(debug@4.4.3)(graphql@16.15.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(socks@2.8.11)(supports-color@9.4.0)(vite@8.3.8)(webpack@5.113.0)
+        version: file:grey-fx/grey-fx-platform(@types/express@5.0.6)(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(debug@4.4.3)(graphql@16.15.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(socks@2.8.11)(supports-color@9.4.0)(vite@8.3.8)(vitest@4.1.12)(webpack@5.113.0)
       '@dvzffse16e/grey-fx.surprise-service':
         specifier: workspace:*
-        version: file:grey-fx/surprise-service(debug@4.4.3)(react-refresh@0.18.0)(socks@2.8.11)(supports-color@9.4.0)(webpack@5.113.0)
+        version: file:grey-fx/surprise-service(debug@4.4.3)(react-refresh@0.18.0)(socks@2.8.11)(supports-color@9.4.0)(vitest@4.1.12)(webpack@5.113.0)
       '@mdx-js/mdx':
         specifier: 3.1.1
         version: 3.1.1(supports-color@9.4.0)
@@ -552,10 +582,10 @@ importers:
         version: file:grey-fx/grey-fx-app(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(supports-color@9.4.0)(vite@8.3.8)
       '@dvzffse16e/grey-fx.grey-fx-platform':
         specifier: workspace:*
-        version: file:grey-fx/grey-fx-platform(@types/express@4.17.25)(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(debug@4.4.3)(graphql@16.15.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(socks@2.8.11)(supports-color@9.4.0)(vite@8.3.8)(webpack@5.113.0)
+        version: file:grey-fx/grey-fx-platform(@types/express@4.17.25)(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(debug@4.4.3)(graphql@16.15.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(socks@2.8.11)(supports-color@9.4.0)(vite@8.3.8)(vitest@4.1.12)(webpack@5.113.0)
       '@dvzffse16e/grey-fx.surprise-service':
         specifier: workspace:*
-        version: file:grey-fx/surprise-service(debug@4.4.3)(react-refresh@0.18.0)(socks@2.8.11)(supports-color@9.4.0)(webpack@5.113.0)
+        version: file:grey-fx/surprise-service(debug@4.4.3)(react-refresh@0.18.0)(socks@2.8.11)(supports-color@9.4.0)(vitest@4.1.12)(webpack@5.113.0)
       '@mdx-js/mdx':
         specifier: 3.1.1
         version: 3.1.1(supports-color@9.4.0)
@@ -625,7 +655,7 @@ importers:
         version: 3.0.24
       '@dvzffse16e/grey-fx.surprise-service':
         specifier: workspace:*
-        version: file:grey-fx/surprise-service(debug@4.4.3)(react-refresh@0.18.0)(socks@2.8.11)(supports-color@9.4.0)(webpack@5.113.0)
+        version: file:grey-fx/surprise-service(debug@4.4.3)(react-refresh@0.18.0)(socks@2.8.11)(supports-color@9.4.0)(vitest@4.1.12)(webpack@5.113.0)
       '@mdx-js/mdx':
         specifier: 3.1.1
         version: 3.1.1(supports-color@9.4.0)
@@ -690,6 +720,9 @@ importers:
       '@bitdev/node.node-env':
         specifier: 6.0.29
         version: 6.0.29(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@opentelemetry/api@1.10.0)(@types/estree@1.0.10)(debug@4.4.3)(esbuild@0.27.7)(eslint-plugin-import@2.32.0)(eslint@8.57.1)(jsdom@29.1.1)(react-refresh@0.18.0)(rollup@4.68.8)(rxjs@7.8.2)(sass-embedded@1.108.2)(sass@1.98.0)(supports-color@9.4.0)(terser@5.51.4)(tsx@4.23.15)(typescript@5.9.3)(webpack@5.113.0)(yaml@2.9.1)
+      '@types/express':
+        specifier: ^5.0.6
+        version: 5.0.6
 
 packages:
 
@@ -1702,6 +1735,8 @@ packages:
 
   '@dvzffse16e/grey-fx.surprise-service@file:grey-fx/surprise-service':
     resolution: {directory: grey-fx/surprise-service, type: directory}
+    peerDependencies:
+      vitest: ^4.1.0
 
   '@emnapi/core@1.11.3':
     resolution: {integrity: sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==}
@@ -3566,6 +3601,38 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
+  '@supabase/auth-js@2.120.0':
+    resolution: {integrity: sha512-gORJ9uYl2pmREaLi54wGWeFisPibvbYPEzMrzH1DKbdGBDiDRJ1Us0nVGkwCBQ9xt24ETD5TO+3tjKHaVNd2Gg==}
+    engines: {node: '>=22.0.0'}
+
+  '@supabase/functions-js@2.120.0':
+    resolution: {integrity: sha512-67++k8ZFik1Yg4101cuCJ0hrYKyFMZTjUaqrq+l2fFk1EEfeyiBkiTBeGjSEvJKp+3PtNsFT6YuXFIElHSRp+w==}
+    engines: {node: '>=22.0.0'}
+
+  '@supabase/phoenix@0.4.5':
+    resolution: {integrity: sha512-aAn9H9ovVyeApKy11OWOrrOGq8DV68yWeH4ud2lN9fzn4aO8Zb5GLL9m1pUg9nLqIcT+ZDfAcsZe0E/nqdv2lw==}
+
+  '@supabase/postgrest-js@2.120.0':
+    resolution: {integrity: sha512-ApkAXcTuDEFqbOqHt0hjxvK/+bp7uUJ11xoDJeeoVpMmGy//O9+ubeFQIboo0aV8q32QU6IhChNB8g2WGVrMBw==}
+    engines: {node: '>=22.0.0'}
+
+  '@supabase/realtime-js@2.120.0':
+    resolution: {integrity: sha512-7cR0pLGlc4hVNROTNeF0WidA+s/UgHKDqADY0fYdCif2rhQxkPmLYIwFnStkI+l9F4tbK+8LX0lsI671a/97Mw==}
+    engines: {node: '>=22.0.0'}
+
+  '@supabase/storage-js@2.120.0':
+    resolution: {integrity: sha512-NzjmKCVs8WLrvxCoNM1ubIdxT1rOv3X9CtBp3u6/FhhFxJfbGEd56Z92LyfurBcGRv5avVgrnO4O8hS1tL7UNw==}
+    engines: {node: '>=22.0.0'}
+
+  '@supabase/supabase-js@2.120.0':
+    resolution: {integrity: sha512-OYTEJXaNElU3rx1lyIIsaA2kiGGN0yKDCWRhoYfL528hHyHAjiHaQw8Hulte+xRTaUkYLOCs2USyaGiL9xgRlA==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.0.0'
+    peerDependenciesMeta:
+      '@opentelemetry/api':
+        optional: true
+
   '@teambit/base-react.navigation.link@2.0.27':
     resolution: {integrity: sha1-ZCQxvK+jLOilJMnAnOZAAf9ya+w=}
     peerDependencies:
@@ -3855,8 +3922,14 @@ packages:
   '@types/express-serve-static-core@4.19.9':
     resolution: {integrity: sha512-QP2ESEe/ImWY0HDwNAnK9PvEffUyhLTnWkk7KXzHfyeWAnlrDe1fN77bXl6ia8KT3wPlmA7t9/VPRpnf4Ex9sg==}
 
+  '@types/express-serve-static-core@5.1.3':
+    resolution: {integrity: sha512-dPfW8NFiOF4wOHc7+N/QSxlY9cfSsenewGbAz8C8U/MULPd/YZ27LvJUIlzaXie7e6Ove9YunJGgC9tbHD2cKw==}
+
   '@types/express@4.17.25':
     resolution: {integrity: sha512-dVd04UKsfpINUnK0yBoYHDF3xu7xVH4BuDotC/xGuycx4CgbP48X/KF/586bcObxT0HENHXEU8Nqtu6NR+eKhw==}
+
+  '@types/express@5.0.6':
+    resolution: {integrity: sha512-sKYVuV7Sv9fbPIt/442koC7+IIwK5olP1KWeD88e/idgoJqDm3JV/YUiPwkoKK92ylff2MGxSz1CSjsXelx0YA==}
 
   '@types/find-root@1.1.4':
     resolution: {integrity: sha512-2EXK/+gVhVgtt4JqThbEncORvpYJKzi9tQGmI3EkU2jTgMzQsrPm/hbd5xe5uPdeFzIW5gh2PRvvPjaUsI8vpg==}
@@ -3921,6 +3994,9 @@ packages:
   '@types/node@25.5.0':
     resolution: {integrity: sha512-jp2P3tQMSxWugkCUKLRPVUpGaL5MVFwF8RDuSRztfwgN1wmqJeMSbKlnEtQqU8UrhTmzEmZdu2I6v2dpp7XIxw==}
 
+  '@types/nodemailer@6.4.24':
+    resolution: {integrity: sha512-Ww4u0rT9wQNXh4JiQaIwx3QWdcOFXzOjQA2zc+jtFYNmQiT4mIUqcDin51bDFdkzKubFnQCZNK7FIHlPKQ/q9w==}
+
   '@types/offscreencanvas@2019.7.3':
     resolution: {integrity: sha512-ieXiYmgSRXUDeOntE1InxjWyvEelZGP63M+cGuquuRLuIKKT1osnkXjxev9B7d1nXSug5vpunx+gNlbVxMlC9A==}
 
@@ -3960,6 +4036,9 @@ packages:
 
   '@types/serve-static@1.15.10':
     resolution: {integrity: sha512-tRs1dB+g8Itk72rlSI2ZrW6vZg0YrLI81iQSTkMmOqnqCaNr/8Ek4VwWcN5vZgCYWbg/JJSGBlUaYGAOP73qBw==}
+
+  '@types/serve-static@2.2.0':
+    resolution: {integrity: sha512-8mam4H1NHLtu7nmtalF7eyBH14QyOASmcxHhSfEoRyr0nP/YdoesEtU+uSRvMe96TW/HPTtkoKqQLl53N7UXMQ==}
 
   '@types/sockjs@0.3.36':
     resolution: {integrity: sha512-MK9V6NzAS1+Ud7JV9lJLFqW85VbC9dq3LmwZCuBe4wBDgKC0Kj/jd8Xl+nSviU+Qc3+m7umHHyHg//2KSa0a0Q==}
@@ -5463,6 +5542,20 @@ packages:
     resolution: {integrity: sha512-buRG0fpBtRHSTCOASe6hD258tEubFoRLb4ZNA6NxMVHNw2gOcwHo9wyablzMzOA5z9xA9L1KNjk/Nt6MT9aYow==}
     engines: {node: '>= 0.6'}
 
+  framer-motion@15.0.1:
+    resolution: {integrity: sha512-lYgjjb9z1kC9HqPf7XXNn8P2XMwONFHOVDR9leT8pFxMi5D2Lu0mGpe2FH8GAz+7vS35zS8GS+IK/+/QOoDcQA==}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18.0.0 || ^19.0.0
+      remix: ^3.1.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      remix:
+        optional: true
+
   fresh@0.5.2:
     resolution: {integrity: sha512-zJ2mQYM18rEFOudeV4GShTGIQ7RbzA7ozbU9I/XBpm7kqgMywgmylMwXHxZJmkVoYkna9d2pVXVXPdYTP9ej8Q==}
     engines: {node: '>= 0.6'}
@@ -5811,6 +5904,10 @@ packages:
   hyperdyperid@1.2.0:
     resolution: {integrity: sha512-Y93lCzHYgGWdrJ66yIktxiaGULYc6oGiABxhcO5AufBeOyoIdZF7bIfLaOrbM0iGIOXQQgxxRrFEnb+Y6w1n4A==}
     engines: {node: '>=10.18'}
+
+  iceberg-js@0.8.1:
+    resolution: {integrity: sha512-1dhVQZXhcHje7798IVM+xoo/1ZdVfzOMIc8/rgVSijRK38EDqOJoGula9N/8ZI5RD8QTxNQtK/Gozpr+qUqRRA==}
+    engines: {node: '>=20.0.0'}
 
   iconv-lite@0.4.24:
     resolution: {integrity: sha512-v3MXnZAcvnywkTUEZomIActle7RXXeedOR31wwl7VlyoXO4Qi9arvSenNQWne1TcRwhCL1HwLI21bEqdpj8/rA==}
@@ -6428,6 +6525,15 @@ packages:
     resolution: {integrity: sha512-jumlc0BIUrS3qJGgIkWZsyfAM7NCWiBcCDhnd+3NNM5KbBmLTgHVfWBcg6W+rLUsIpzpERPsvwUP7CckAQSOoA==}
     engines: {node: '>=12'}
 
+  lucide-react@1.88.0:
+    resolution: {integrity: sha512-kXYtoW6WrOopqyMdqOogyUb1LgTQp2RkXtvq3OyQz2owX895fkxaVwQO/eS63ToBCqrUa/BXyd4XM47dzLVs5Q==}
+    peerDependencies:
+      '@types/react': '*'
+      react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
@@ -6870,6 +6976,12 @@ packages:
     resolution: {integrity: sha512-b94dToHZfATLkZPsJqjq7h4XdrGq29+aNHHAxzwGEnAMj4phdjd4PrR0Xfy+LJNmKuR7mukzEWsuKC+4qrjdug==}
     engines: {node: '>=20.19.0'}
 
+  motion-dom@15.0.1:
+    resolution: {integrity: sha512-0hO6D4NzfT7MJ685nEFcpQddbHFS64Xm2J1XDx1FEZw2C7mZYU9aF8mltz8l9manRl0bGEaYELP5/3WuCORK1A==}
+
+  motion-utils@15.0.0:
+    resolution: {integrity: sha512-n1UOgSR8ec3XouH9/QG9JCPYgnzzETEAYtbb1CzMHgm2n2hz+udAY30PzyecDOsSBd8Mh7ZdOq3VwyqQieAnFg==}
+
   mpath@0.9.0:
     resolution: {integrity: sha512-ikJRQTk8hw5DEoFVxHG1Gn9T/xcjtdnOKIU1JTmGjZZlg9LST2mBLmcX3/ICIbgJydT2GOc15RnNy5mHmzfSew==}
     engines: {node: '>=4.0.0'}
@@ -6964,6 +7076,10 @@ packages:
   node-stdlib-browser@1.3.1:
     resolution: {integrity: sha512-X75ZN8DCLftGM5iKwoYLA3rjnrAEs97MkzvSd4q2746Tgpg8b8XWiBGiBG4ZpgcAqBgtgPHTiAc8ZMCvZuikDw==}
     engines: {node: '>=10'}
+
+  nodemailer@7.0.13:
+    resolution: {integrity: sha512-PNDFSJdP+KFgdsG3ZzMXCgquO7I6McjY2vlqILjtJd0hy8wEvtugS9xKRF2NWlPNGxvLCXlTNIae4serI7dinw==}
+    engines: {node: '>=6.0.0'}
 
   nopt@7.2.1:
     resolution: {integrity: sha512-taM24ViiimT/XntxbPyJQzCG+p4EKOpgD3mxFwW38mGjVUrfERQOeY4EDHjdnptttfHuHQXFx+lTP08Q+mLa/w==}
@@ -7426,6 +7542,11 @@ packages:
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
+
+  qrcode.react@4.2.0:
+    resolution: {integrity: sha512-QpgqWi8rD9DsS9EP3z7BT+5lY5SFhsqGjpgW5DY/i3mK4M9DTBNz3ErMi8BWYEfI3L0d8GIbGmcdFAS1uIRGjA==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
   qs@6.16.2:
     resolution: {integrity: sha512-VYdnB5S7/0IeXzBacUtwNAaM6d7Y/PgYnNC7bJCI6meqA/OgnsQbZMtVW8Dt2D1PHgbHGtYmhSoEIgvt7xZ2ZA==}
@@ -8457,6 +8578,9 @@ packages:
   tsconfig-paths@3.15.0:
     resolution: {integrity: sha512-2Ac2RgzDe/cn48GvOe3M+o82pEFewD3UPbyoUHHdKasHwJKjds4fLXWf/Ux5kATBKN20oaFGu+jbElp1pos0mg==}
 
+  tslib@2.8.1:
+    resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
+
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
@@ -9088,6 +9212,9 @@ packages:
   yoctocolors@2.2.0:
     resolution: {integrity: sha512-xYqdZFUK/VYazNl/oCDYN+3WloWQwMfZxBoiNt6qNyk+xfOdi598muWE42rNZFp1kNOiqW936q5RhUdnpqElSg==}
     engines: {node: '>=18'}
+
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
   zustand@4.5.7:
     resolution: {integrity: sha512-CHOUy7mu3lbD6o6LJLfllpjkzhHXSBlX8B9+qPddUsIfeF5S/UZ5q0kmCsnRqT1UHFQZchNFDDzMbQsuesHWlw==}
@@ -10396,6 +10523,22 @@ snapshots:
       - graphql
       - supports-color
 
+  '@bitdev/platforms.backend.gateway-server@1.0.19(@types/express@5.0.6)(debug@4.4.3)(graphql@16.15.0)(supports-color@9.4.0)':
+    dependencies:
+      '@apollo/gateway': 2.14.5(graphql@16.15.0)(supports-color@9.4.0)
+      '@apollo/server': 5.5.2(graphql@16.15.0)(supports-color@9.4.0)
+      '@as-integrations/express5': 1.1.2(@apollo/server@5.5.2)(express@5.3.0)
+      '@bitdev/symphony.backends.backend-server': 2.0.23(graphql@16.15.0)(supports-color@9.4.0)
+      cors: 2.8.6
+      express: 5.3.0(supports-color@9.4.0)
+      http-proxy-middleware: 2.0.11(@types/express@5.0.6)(debug@4.4.3)
+    transitivePeerDependencies:
+      - '@types/express'
+      - debug
+      - encoding
+      - graphql
+      - supports-color
+
   '@bitdev/platforms.examples.acme-web@1.0.20(@apollo/client@4.3.8)(@types/react@19.2.14)(@vitejs/plugin-react@5.2.0)(react-dom@19.2.4)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(supports-color@9.4.0)(vite@8.3.8)':
     dependencies:
       '@apollo/client': 4.3.8(graphql@16.15.0)(react-dom@19.2.4)(react@19.2.4)(rxjs@7.8.2)
@@ -10667,12 +10810,12 @@ snapshots:
       - selfsigned
       - supports-color
 
-  '@dvzffse16e/grey-fx.grey-fx-platform@file:grey-fx/grey-fx-platform(@types/express@4.17.25)(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(debug@4.4.3)(graphql@16.15.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(socks@2.8.11)(supports-color@9.4.0)(vite@8.3.8)(webpack@5.113.0)':
+  '@dvzffse16e/grey-fx.grey-fx-platform@file:grey-fx/grey-fx-platform(@types/express@4.17.25)(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(debug@4.4.3)(graphql@16.15.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(socks@2.8.11)(supports-color@9.4.0)(vite@8.3.8)(vitest@4.1.12)(webpack@5.113.0)':
     dependencies:
       '@bitdev/platforms.backend.gateway-server': 1.0.19(@types/express@4.17.25)(debug@4.4.3)(graphql@16.15.0)(supports-color@9.4.0)
       '@bitdev/platforms.platform': 3.0.23
       '@dvzffse16e/grey-fx.grey-fx-app': file:grey-fx/grey-fx-app(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(supports-color@9.4.0)(vite@8.3.8)
-      '@dvzffse16e/grey-fx.surprise-service': file:grey-fx/surprise-service(debug@4.4.3)(react-refresh@0.18.0)(socks@2.8.11)(supports-color@9.4.0)(webpack@5.113.0)
+      '@dvzffse16e/grey-fx.surprise-service': file:grey-fx/surprise-service(debug@4.4.3)(react-refresh@0.18.0)(socks@2.8.11)(supports-color@9.4.0)(vitest@4.1.12)(webpack@5.113.0)
       '@rspack/core': 1.7.12
       '@rspack/dev-server': 1.2.1(@rspack/core@1.7.12)(debug@4.4.3)(supports-color@9.4.0)(webpack@5.113.0)
       '@rspack/plugin-react-refresh': 1.6.2(react-refresh@0.18.0)
@@ -10709,10 +10852,57 @@ snapshots:
       - supports-color
       - utf-8-validate
       - vite
+      - vitest
       - webpack
       - webpack-hot-middleware
 
-  '@dvzffse16e/grey-fx.surprise-service@file:grey-fx/surprise-service(debug@4.4.3)(react-refresh@0.18.0)(socks@2.8.11)(supports-color@9.4.0)(webpack@5.113.0)':
+  '@dvzffse16e/grey-fx.grey-fx-platform@file:grey-fx/grey-fx-platform(@types/express@5.0.6)(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(debug@4.4.3)(graphql@16.15.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(socks@2.8.11)(supports-color@9.4.0)(vite@8.3.8)(vitest@4.1.12)(webpack@5.113.0)':
+    dependencies:
+      '@bitdev/platforms.backend.gateway-server': 1.0.19(@types/express@5.0.6)(debug@4.4.3)(graphql@16.15.0)(supports-color@9.4.0)
+      '@bitdev/platforms.platform': 3.0.23
+      '@dvzffse16e/grey-fx.grey-fx-app': file:grey-fx/grey-fx-app(@types/react@19.2.14)(@types/three@0.187.0)(@vitejs/plugin-react@5.2.0)(immer@9.0.21)(react-dom@19.2.4)(react-refresh@0.18.0)(react-router-dom@7.18.6)(react-router@7.18.6)(react@19.2.4)(supports-color@9.4.0)(vite@8.3.8)
+      '@dvzffse16e/grey-fx.surprise-service': file:grey-fx/surprise-service(debug@4.4.3)(react-refresh@0.18.0)(socks@2.8.11)(supports-color@9.4.0)(vitest@4.1.12)(webpack@5.113.0)
+      '@rspack/core': 1.7.12
+      '@rspack/dev-server': 1.2.1(@rspack/core@1.7.12)(debug@4.4.3)(supports-color@9.4.0)(webpack@5.113.0)
+      '@rspack/plugin-react-refresh': 1.6.2(react-refresh@0.18.0)
+    transitivePeerDependencies:
+      - '@aws-sdk/credential-providers'
+      - '@module-federation/runtime-tools'
+      - '@mongodb-js/zstd'
+      - '@swc/helpers'
+      - '@types/express'
+      - '@types/react'
+      - '@types/three'
+      - '@vitejs/plugin-react'
+      - bufferutil
+      - debug
+      - encoding
+      - expo
+      - expo-asset
+      - expo-file-system
+      - expo-gl
+      - gcp-metadata
+      - graphql
+      - immer
+      - kerberos
+      - mongodb-client-encryption
+      - react
+      - react-dom
+      - react-native
+      - react-refresh
+      - react-router
+      - react-router-dom
+      - selfsigned
+      - snappy
+      - socks
+      - supports-color
+      - utf-8-validate
+      - vite
+      - vitest
+      - webpack
+      - webpack-hot-middleware
+
+  '@dvzffse16e/grey-fx.surprise-service@file:grey-fx/surprise-service(debug@4.4.3)(react-refresh@0.18.0)(socks@2.8.11)(supports-color@9.4.0)(vitest@4.1.12)(webpack@5.113.0)':
     dependencies:
       '@bitdev/node.node-server': 3.0.24
       '@rspack/core': 1.7.12
@@ -10720,6 +10910,7 @@ snapshots:
       '@rspack/plugin-react-refresh': 1.6.2(react-refresh@0.18.0)
       express: 5.3.0(supports-color@9.4.0)
       mongoose: 9.12.3(socks@2.8.11)
+      vitest: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.13.14)(@vitest/coverage-istanbul@4.1.12)(jsdom@29.1.1)(vite@8.3.8)
     transitivePeerDependencies:
       - '@aws-sdk/credential-providers'
       - '@mongodb-js/zstd'
@@ -12214,6 +12405,40 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
+  '@supabase/auth-js@2.120.0':
+    dependencies:
+      tslib: 2.8.1
+
+  '@supabase/functions-js@2.120.0':
+    dependencies:
+      tslib: 2.8.1
+
+  '@supabase/phoenix@0.4.5': {}
+
+  '@supabase/postgrest-js@2.120.0':
+    dependencies:
+      tslib: 2.8.1
+
+  '@supabase/realtime-js@2.120.0':
+    dependencies:
+      '@supabase/phoenix': 0.4.5
+      tslib: 2.8.1
+
+  '@supabase/storage-js@2.120.0':
+    dependencies:
+      iceberg-js: 0.8.1
+      tslib: 2.8.1
+
+  '@supabase/supabase-js@2.120.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@supabase/auth-js': 2.120.0
+      '@supabase/functions-js': 2.120.0
+      '@supabase/postgrest-js': 2.120.0
+      '@supabase/realtime-js': 2.120.0
+      '@supabase/storage-js': 2.120.0
+    optionalDependencies:
+      '@opentelemetry/api': 1.10.0
+
   '@teambit/base-react.navigation.link@2.0.27(@types/react@19.2.14)(react-dom@19.2.4)(react@19.2.4)':
     dependencies:
       '@teambit/base-ui.routing.compare-url': 1.0.0(react-dom@19.2.4)(react@19.2.4)
@@ -12821,12 +13046,25 @@ snapshots:
       '@types/range-parser': 1.2.7
       '@types/send': 1.2.1
 
+  '@types/express-serve-static-core@5.1.3':
+    dependencies:
+      '@types/node': 22.13.14
+      '@types/qs': 6.15.1
+      '@types/range-parser': 1.2.7
+      '@types/send': 1.2.1
+
   '@types/express@4.17.25':
     dependencies:
       '@types/body-parser': 1.19.6
       '@types/express-serve-static-core': 4.19.9
       '@types/qs': 6.15.1
       '@types/serve-static': 1.15.10
+
+  '@types/express@5.0.6':
+    dependencies:
+      '@types/body-parser': 1.19.6
+      '@types/express-serve-static-core': 5.1.3
+      '@types/serve-static': 2.2.0
 
   '@types/find-root@1.1.4': {}
 
@@ -12892,6 +13130,10 @@ snapshots:
     dependencies:
       undici-types: 7.18.2
 
+  '@types/nodemailer@6.4.24':
+    dependencies:
+      '@types/node': 22.13.14
+
   '@types/offscreencanvas@2019.7.3': {}
 
   '@types/parse-json@4.0.2': {}
@@ -12925,13 +13167,18 @@ snapshots:
 
   '@types/serve-index@1.9.4':
     dependencies:
-      '@types/express': 4.17.25
+      '@types/express': 5.0.6
 
   '@types/serve-static@1.15.10':
     dependencies:
       '@types/http-errors': 2.0.5
       '@types/node': 22.13.14
       '@types/send': 0.17.6
+
+  '@types/serve-static@2.2.0':
+    dependencies:
+      '@types/http-errors': 2.0.5
+      '@types/node': 22.13.14
 
   '@types/sockjs@0.3.36':
     dependencies:
@@ -14920,6 +15167,14 @@ snapshots:
 
   forwarded@0.2.0: {}
 
+  framer-motion@15.0.1(react-dom@19.2.4)(react@19.2.4):
+    dependencies:
+      motion-dom: 15.0.1
+      motion-utils: 15.0.0
+    optionalDependencies:
+      react: 19.2.4
+      react-dom: 19.2.4(react@19.2.4)
+
   fresh@0.5.2: {}
 
   fresh@2.0.0: {}
@@ -15345,6 +15600,18 @@ snapshots:
     transitivePeerDependencies:
       - debug
 
+  http-proxy-middleware@2.0.11(@types/express@5.0.6)(debug@4.4.3):
+    dependencies:
+      '@types/http-proxy': 1.17.17
+      http-proxy: 1.18.1(debug@4.4.3)
+      is-glob: 4.0.3
+      is-plain-obj: 3.0.0
+      micromatch: 4.0.8
+    optionalDependencies:
+      '@types/express': 5.0.6
+    transitivePeerDependencies:
+      - debug
+
   http-proxy-middleware@2.0.12(@types/express@4.17.25)(debug@4.4.3):
     dependencies:
       '@types/http-proxy': 1.17.17
@@ -15377,6 +15644,8 @@ snapshots:
   human-signals@8.0.1: {}
 
   hyperdyperid@1.2.0: {}
+
+  iceberg-js@0.8.1: {}
 
   iconv-lite@0.4.24:
     dependencies:
@@ -15951,6 +16220,12 @@ snapshots:
       yallist: 3.1.1
 
   lru-cache@7.18.3: {}
+
+  lucide-react@1.88.0(@types/react@19.2.14)(react@19.2.4):
+    dependencies:
+      react: 19.2.4
+    optionalDependencies:
+      '@types/react': 19.2.14
 
   lz-string@1.5.0: {}
 
@@ -16661,6 +16936,12 @@ snapshots:
       - snappy
       - socks
 
+  motion-dom@15.0.1:
+    dependencies:
+      motion-utils: 15.0.0
+
+  motion-utils@15.0.0: {}
+
   mpath@0.9.0: {}
 
   mquery@6.0.1: {}
@@ -16759,6 +17040,8 @@ snapshots:
       url: 0.11.4
       util: 0.12.5
       vm-browserify: 1.1.2
+
+  nodemailer@7.0.13: {}
 
   nopt@7.2.1:
     dependencies:
@@ -17283,6 +17566,10 @@ snapshots:
   punycode@1.4.1: {}
 
   punycode@2.3.1: {}
+
+  qrcode.react@4.2.0(react@19.2.4):
+    dependencies:
+      react: 19.2.4
 
   qs@6.16.2:
     dependencies:
@@ -18491,6 +18778,8 @@ snapshots:
       minimist: 1.2.8
       strip-bom: 3.0.0
 
+  tslib@2.8.1: {}
+
   tslib@2.9.1: {}
 
   tsx@4.23.15:
@@ -19126,6 +19415,8 @@ snapshots:
   yocto-queue@1.2.2: {}
 
   yoctocolors@2.2.0: {}
+
+  zod@4.6.7: {}
 
   zustand@4.5.7(@types/react@19.2.14)(immer@9.0.21)(react@19.2.4):
     dependencies:

@@ -1,0 +1,7 @@
+project_id = "christmas-unwrapped"
+
+[functions.publish]
+verify_jwt = false
+
+[functions.get-surprise]
+verify_jwt = false

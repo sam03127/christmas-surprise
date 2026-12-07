@@ -1,0 +1,154 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  align-items: flex-start;
+}
+
+.intro {
+  color: rgba(243, 235, 221, 0.62);
+  line-height: 1.7;
+  font-size: 0.95rem;
+}
+
+.ok,
+.warn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 500;
+}
+
+.ok {
+  color: #a9d6a0;
+}
+
+.warn {
+  color: #f0c27a;
+}
+
+.issues {
+  width: 100%;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(240, 194, 122, 0.4);
+  border-radius: 8px;
+  background: rgba(240, 194, 122, 0.06);
+}
+
+.issues ul {
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.issues button {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--cu-ivory);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: rgba(243, 235, 221, 0.35);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.issues button:hover {
+  text-decoration-color: var(--cu-gold-soft);
+}
+
+.backend {
+  display: flex;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 1rem 1.1rem;
+  border: 1px dashed rgba(213, 183, 125, 0.4);
+  border-radius: 8px;
+  color: var(--cu-gold-soft);
+}
+
+.backend svg {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+.backend strong {
+  display: block;
+  color: var(--cu-ivory);
+  font-weight: 500;
+}
+
+.backend p {
+  margin-top: 0.2rem;
+  color: rgba(243, 235, 221, 0.6);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.fail {
+  color: #f0a29a;
+  font-size: 0.88rem;
+}
+
+.published {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.2rem;
+  border: 1px solid rgba(169, 214, 160, 0.45);
+  border-radius: 10px;
+  background: rgba(169, 214, 160, 0.06);
+}
+
+.published h2 {
+  margin: 0;
+  color: #a9d6a0;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.shareUrl {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  color: var(--cu-ivory);
+  overflow-wrap: anywhere;
+}
+
+.shareActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.shareButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgba(213, 183, 125, 0.4);
+  border-radius: 6px;
+  color: var(--cu-ivory);
+  text-decoration: none;
+}
+
+.shareButton:hover {
+  border-color: var(--cu-gold-soft);
+}
+
+.qr {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  width: fit-content;
+  padding: 0.8rem;
+  border-radius: 8px;
+  background: #fff;
+  color: #24352e;
+  font-size: 0.8rem;
+}

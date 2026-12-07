@@ -1,0 +1,73 @@
+/* CHRISTMAS UNWRAPPED — design tokens, typography and base reset (applied once, globally). */
+
+:root {
+  --cu-evergreen: #10271f;
+  --cu-evergreen-light: #1c392e;
+  --cu-midnight-pine: #18201f;
+  --cu-gold: #b18a4a;
+  --cu-gold-soft: #d5b77d;
+  --cu-red: #7b252b;
+  --cu-ivory: #f3ebdd;
+  --cu-paper: #e9dfc9;
+  --cu-ink-dark: #2a2118;
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-editorial: 'Playfair Display', Georgia, serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-hand: 'Caveat', 'Segoe Script', cursive;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --paper-grain: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.15 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cu-evergreen);
+  color: var(--cu-ivory);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cu-gold-soft);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--cu-gold);
+  color: var(--cu-evergreen);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

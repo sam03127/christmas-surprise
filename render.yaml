@@ -7,5 +7,35 @@ services:
     startCommand: npm run start
     healthCheckPath: /health
     envVars:
+      - key: VITE_BASE_PATH
+        value: /projects/christmas-1/
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: VITE_PUBLIC_SITE_URL
+        value: https://christmas-surprise.onrender.com/projects/christmas-3
       - key: MONGO_URL
         sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: ACCESS_BASE_URL
+        sync: false
+      - key: STOREFRONT_ORIGIN
+        sync: false
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: REQUIRE_PAID_ACCESS
+        value: "false"

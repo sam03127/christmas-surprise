@@ -1,0 +1,41 @@
+---
+description: 'A christmas-unwrapped-prototype app.'
+labels: ['app', 'react']
+---
+
+A React application for christmas-unwrapped-prototype.
+
+## Run the application
+
+Import the app and add the following config to your workspace.jsonc:
+
+```
+bit use christmas-unwrapped-prototype
+```
+
+To run the app locally, run the following:
+
+```
+bit run christmas-unwrapped-prototype
+```
+
+## Enable publishing
+
+Publishing requires a Supabase project. From the app directory, link the Supabase CLI to that project and run the checked-in migration:
+
+```
+supabase link --project-ref <project-ref>
+supabase db push
+supabase functions deploy publish
+supabase functions deploy get-surprise
+```
+
+Set `SUPABASE_SERVICE_ROLE_KEY` as a Supabase Edge Function secret. Never put this key in browser code. Copy `.env.example` to `.env.local` beside the app's Vite configuration and set the project URL, publishable key, and deployed site URL. The legacy anon key is also supported as `VITE_SUPABASE_ANON_KEY`. Restart `bit run` after changing local environment values. A `localhost` share URL only works on the creator's machine.
+
+The browser only uses the legacy anon key. Keep the service-role key in the Supabase project's Edge Function secrets; it bypasses row-level security and must never be exposed to the browser.
+
+The public share slug is unguessable, but anyone with the link can view the surprise and its photos. The app does not currently provide link revocation or deletion.
+
+## Deploy to GitHub Pages
+
+The repository includes a GitHub Actions workflow for publishing this app to GitHub Pages. Enable Pages in the repository settings and select GitHub Actions as the deployment source. Add the repository Actions variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`; the workflow configures the GitHub Pages site URL and project base path automatically. Published links will use the repository's `https://<owner>.github.io/<repository>` address. The workflow also emits a `404.html` fallback so direct recipient links work with the client-side router.

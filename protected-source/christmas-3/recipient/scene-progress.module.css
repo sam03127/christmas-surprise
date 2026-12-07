@@ -1,0 +1,31 @@
+.wrap {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  gap: 0.45rem;
+  padding: 0.45rem 0.7rem;
+  pointer-events: none;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--t-ink);
+  opacity: 0.25;
+  transition: width 0.5s var(--ease-out), opacity 0.4s ease, background 0.4s ease;
+}
+
+.done {
+  opacity: 0.6;
+  background: var(--t-soft);
+}
+
+.active {
+  width: 22px;
+  opacity: 1;
+  background: var(--t-soft);
+}

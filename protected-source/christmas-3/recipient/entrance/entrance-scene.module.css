@@ -1,0 +1,121 @@
+.scene {
+  position: relative;
+  min-height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: 1.2rem;
+  padding: 3rem 1.5rem 4.5rem;
+  text-align: center;
+}
+
+.treeWrap {
+  position: relative;
+  width: min(48vw, 230px);
+  margin-top: 1rem;
+}
+
+.pool {
+  position: absolute;
+  left: 50%;
+  bottom: -6%;
+  width: 170%;
+  height: 34%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, var(--t-glow) 0%, transparent 68%);
+  opacity: 0;
+  transition: opacity 2s ease;
+  z-index: -1;
+}
+
+.poolOn {
+  opacity: 1;
+}
+
+.copy {
+  width: 100%;
+  max-width: 640px;
+  min-height: 250px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.3rem;
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--t-soft);
+}
+
+.title {
+  font-family: var(--t-display);
+  font-style: var(--t-display-style);
+  font-weight: var(--t-display-weight);
+  letter-spacing: var(--t-display-spacing);
+  text-transform: var(--t-display-transform);
+  font-size: clamp(1.9rem, 6.5vw, 3.2rem);
+  line-height: 1.12;
+  color: var(--t-ink);
+  max-width: 14em;
+}
+
+.name {
+  font-family: var(--t-display);
+  font-style: var(--t-display-style);
+  font-weight: var(--t-display-weight);
+  letter-spacing: var(--t-display-spacing);
+  text-transform: var(--t-display-transform);
+  font-size: clamp(3rem, 14vw, 6rem);
+  line-height: 1;
+  color: var(--t-soft);
+  overflow-wrap: anywhere;
+}
+
+.greeting {
+  max-width: 30rem;
+  color: var(--t-muted);
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+.brand {
+  position: absolute;
+  bottom: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@media (min-width: 900px) {
+  .scene {
+    grid-template-rows: 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    padding: 3rem 6vw 4.5rem;
+    justify-items: stretch;
+    text-align: left;
+  }
+
+  .treeWrap {
+    width: min(26vw, 340px);
+    justify-self: end;
+    margin-top: 0;
+  }
+
+  .copy {
+    justify-content: flex-start;
+    max-width: none;
+  }
+
+  .block {
+    align-items: flex-start;
+  }
+}
